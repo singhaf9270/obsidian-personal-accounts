@@ -258,10 +258,10 @@ const STRINGS = {
 		setCategories: "دسته‌بندی‌های تراکنش",
 		setCategoriesDesc: "هر دسته در یک خط. این دسته‌ها در فرم تراکنش نمایش داده می‌شوند.",
 		setBackup: "پشتیبان‌گیری و خروجی",
-		setExportJSON: "خروجی JSON",
-		setExportJSONDesc: "داده‌ها را به‌صورت فایل JSON دانلود کنید (برای پشتیبان).",
-		setExportCSV: "خروجی CSV (اکسل)",
-		setExportCSVDesc: "خروجی CSV سازگار با اکسل — با پشتیبانی از فارسی.",
+		setExportJSON: "پشتیبان کامل (JSON)",
+		setExportJSONDesc: "پشتیبان کامل شامل حساب‌ها و موجودی‌ها، بودجه‌ها، الگوهای تکراری، افراد، تراکنش‌ها و تنظیمات.",
+		setExportCSV: "خروجی CSV تراکنش‌ها (اکسل)",
+		setExportCSVDesc: "خروجی جدول تراکنش‌ها برای اکسل (برای پشتیبان کامل از JSON استفاده کنید).",
 		setImportJSON: "ورود از JSON",
 		setImportJSONDesc: "یک فایل JSON پشتیبان را بارگذاری کنید (جایگزین داده‌های فعلی می‌شود).",
 		exportBtn: "دانلود",
@@ -546,10 +546,10 @@ const STRINGS = {
 		setCategories: "Transaction categories",
 		setCategoriesDesc: "One category per line. These appear in the transaction form.",
 		setBackup: "Backup & Export",
-		setExportJSON: "Export JSON",
-		setExportJSONDesc: "Download the data as a JSON file (for backup).",
-		setExportCSV: "Export CSV (Excel)",
-		setExportCSVDesc: "Excel-friendly CSV export with Persian support.",
+		setExportJSON: "Full Backup (JSON)",
+		setExportJSONDesc: "Complete backup including accounts & balances, budgets, recurring templates, people, transactions, and settings.",
+		setExportCSV: "Export Transactions CSV (Excel)",
+		setExportCSVDesc: "Excel-friendly transactions table (use JSON for a full backup).",
 		setImportJSON: "Import JSON",
 		setImportJSONDesc: "Load a JSON backup file (replaces current data).",
 		exportBtn: "Download",
@@ -805,7 +805,13 @@ Object.assign(STRINGS.fa, {
 	migrateOldFileTitle: "انتقال به ساختار ماهانه",
 	migrateOldFileDesc: "داده‌های قبلی شما در فایل قدیمی خوانده شد و در پوشهٔ ماهانه ذخیره می‌شود (فایل قدیمی به‌عنوان پشتیبان باقی می‌ماند).",
 	grpFinance: "مدیریت مالی",
-	grpDebts: "طلب و بدهی"
+	grpDebts: "طلب و بدهی",
+	defaultAccBadge: "حساب اصلی",
+	setAsDefaultAcc: "تنظیم به‌عنوان حساب اصلی (پیش‌فرض)",
+	defaultAccSaved: "به‌عنوان حساب اصلی تنظیم شد",
+	thDefault: "پیش‌فرض",
+	setExportAccountsCSV: "خروجی CSV حساب‌ها و مانده‌ها (اکسل)",
+	setExportAccountsCSVDesc: "جدول همهٔ حساب‌ها و کیف‌پول‌ها همراه با موجودی اولیه و موجودی فعلی."
 });
 
 Object.assign(STRINGS.en, {
@@ -918,7 +924,13 @@ Object.assign(STRINGS.en, {
 	migrateOldFileTitle: "Migrating to Monthly Files",
 	migrateOldFileDesc: "Your previous data was loaded and saved into the new monthly folder structure (your old file remains untouched as a backup).",
 	grpFinance: "Personal Finance",
-	grpDebts: "Debts & Receivables"
+	grpDebts: "Debts & Receivables",
+	defaultAccBadge: "Default",
+	setAsDefaultAcc: "Set as default (primary) account",
+	defaultAccSaved: "Set as default account",
+	thDefault: "Default",
+	setExportAccountsCSV: "Export Accounts & Balances CSV (Excel)",
+	setExportAccountsCSVDesc: "Spreadsheet of all accounts and wallets with initial and current balances."
 });
 
 function typeLabel(type) {
@@ -1808,6 +1820,7 @@ function sanitizeData(raw) {
 			name: optString(a.name) || "?",
 			type: ACCOUNT_TYPES.includes(a.type) ? a.type : "bank",
 			initialBalance: toNum(a.initialBalance, 0),
+			isDefault: Boolean(a.isDefault),
 			note: optString(a.note),
 			createdAt: toNum(a.createdAt, Date.now()),
 			updatedAt: toNum(a.updatedAt, Date.now())
@@ -2193,6 +2206,8 @@ function parseMasterMarkdown(content) {
 			if (!name) continue;
 			const type = labelToAccountType(row["نوع حساب"] || row["Account Type"] || row["نوع"] || row["Type"]);
 			const initialBalance = cleanNumber(row["موجودی اولیه"] || row["Initial Balance"] || "0");
+			const defRaw = (row["پیش‌فرض"] || row["حساب اصلی"] || row["Default"] || "").trim().toLowerCase();
+			const isDefault = Boolean(defRaw && defRaw !== "—" && defRaw !== "-" && defRaw !== "false" && defRaw !== "no" && defRaw !== "خیر");
 			const note = (row["یادداشت"] || row["Note"] || "").replace(/<br\s*\/?>/gi, "\n").trim() || undefined;
 			const st = stableTime("acc:" + name);
 			const acc = {
@@ -2200,6 +2215,7 @@ function parseMasterMarkdown(content) {
 				name,
 				type,
 				initialBalance,
+				isDefault,
 				note,
 				createdAt: st,
 				updatedAt: st
@@ -2331,12 +2347,12 @@ function renderMasterMarkdown(data, fmt) {
 	const accBalances = computeAccountBalances(data);
 	lines.push("## " + t("masterAccountsH"), "");
 	if (data.accounts.length) {
-		lines.push("| " + [t("fName").replace(" *", ""), t("thTypeAcc"), t("thInitial"), t("thCurrent"), t("fNote")].join(" | ") + " |");
-		lines.push("|---|---|---:|---:|---|");
+		lines.push("| " + [t("fName").replace(" *", ""), t("thTypeAcc"), t("thInitial"), t("thCurrent"), t("thDefault"), t("fNote")].join(" | ") + " |");
+		lines.push("|---|---|---:|---:|:---:|---|");
 		for (const a of data.accounts) {
 			const ab = accBalances.get(a.id);
 			const cur = ab ? ab.balance : a.initialBalance;
-			lines.push("| " + [escCell(a.name), accountTypeLabel(a.type), fmt.num(a.initialBalance || 0), fmt.num(cur), escCell(a.note || "")].join(" | ") + " |")
+			lines.push("| " + [escCell(a.name), accountTypeLabel(a.type), fmt.num(a.initialBalance || 0), fmt.num(cur), a.isDefault ? "★" : "", escCell(a.note || "")].join(" | ") + " |")
 		}
 		lines.push("")
 	} else {
@@ -2597,13 +2613,31 @@ class PluginDataStore {
 	}
 }
 
+function getDefaultAccount(data) {
+	const list = data && data.accounts || [];
+	return list.find(a => a.isDefault) || list[0] || null
+}
+
+function sortedAccounts(list) {
+	return [...(list || [])].sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0))
+}
+
+function setDefaultAccount(data, id) {
+	for (const a of data.accounts || []) a.isDefault = (a.id === id)
+}
+
 function addAccount(data, input) {
 	const now = Date.now();
+	const makeDef = Boolean(input.isDefault) || (data.accounts || []).length === 0;
+	if (makeDef) {
+		for (const x of data.accounts || []) x.isDefault = false
+	}
 	const acc = {
 		id: randomId("a"),
 		name: input.name.trim(),
 		type: ACCOUNT_TYPES.includes(input.type) ? input.type : "bank",
 		initialBalance: Number(input.initialBalance) || 0,
+		isDefault: makeDef,
 		note: (input.note || "").trim() || undefined,
 		createdAt: now,
 		updatedAt: now
@@ -2618,6 +2652,11 @@ function updateAccount(data, id, patch) {
 	if (patch.name !== undefined && patch.name.trim()) a.name = patch.name.trim();
 	if (patch.type !== undefined && ACCOUNT_TYPES.includes(patch.type)) a.type = patch.type;
 	if (patch.initialBalance !== undefined && Number.isFinite(Number(patch.initialBalance))) a.initialBalance = Number(patch.initialBalance);
+	if (patch.isDefault === true) {
+		for (const x of data.accounts || []) x.isDefault = (x.id === id)
+	} else if (patch.isDefault === false) {
+		a.isDefault = false
+	}
 	if (patch.note !== undefined) a.note = (patch.note || "").trim() || undefined;
 	a.updatedAt = Date.now()
 }
@@ -2783,8 +2822,64 @@ function deleteTransaction(data, id) {
 		if (tx.linkedTo === id) tx.linkedTo = undefined
 }
 
-function exportToJSON(data) {
-	return JSON.stringify(data, null, 2)
+function exportToJSON(data, settings) {
+	const accBalances = computeAccountBalances(data);
+	const accountsWithBal = (data.accounts || []).map(a => {
+		const ab = accBalances.get(a.id);
+		return Object.assign({}, a, {
+			currentBalance: ab ? ab.balance : (Number(a.initialBalance) || 0)
+		})
+	});
+	const payload = {
+		version: DATA_VERSION,
+		exportedAt: (new Date).toISOString(),
+		accounts: accountsWithBal,
+		budgets: data.budgets || [],
+		recurring: data.recurring || [],
+		people: data.people || [],
+		transactions: data.transactions || []
+	};
+	if (settings) {
+		payload.settings = {
+			enableDebts: !!settings.enableDebts,
+			enableFinance: !!settings.enableFinance,
+			currency: settings.currency,
+			locale: settings.locale,
+			calendar: settings.calendar,
+			dateFormat: settings.dateFormat,
+			dueSoonDays: settings.dueSoonDays,
+			categories: settings.categories || [],
+			expenseCategories: settings.expenseCategories || [],
+			incomeCategories: settings.incomeCategories || [],
+			savedViews: settings.savedViews || []
+		}
+	}
+	return JSON.stringify(payload, null, 2)
+}
+
+function exportAccountsToCSV(data, fmt) {
+	const accBalances = computeAccountBalances(data);
+	const esc = s => {
+		if (s === undefined || s === null) return "";
+		const str = String(s);
+		if (str.includes(",") || str.includes('"') || str.includes("\n")) return '"' + str.replace(/"/g, '""') + '"';
+		return str
+	};
+	const headers = [t("fName").replace(" *", ""), t("thTypeAcc"), t("thInitial"), t("thCurrent"), t("thDefault"), t("fNote")];
+	const rows = [headers.map(esc).join(",")];
+	for (const a of sortedAccounts(data.accounts)) {
+		const ab = accBalances.get(a.id);
+		const cur = ab ? ab.balance : (Number(a.initialBalance) || 0);
+		rows.push([
+			esc(a.name),
+			esc(accountTypeLabel(a.type)),
+			esc(a.initialBalance || 0),
+			esc(cur),
+			esc(a.isDefault ? "★" : ""),
+			esc(a.note || "")
+		].join(","))
+	}
+	return "\ufeff" + rows.join("\r\n")
 }
 
 function parseCSVRows(text) {
@@ -3261,6 +3356,11 @@ class AccountsStore {
 		deleteAccount(this.data, id);
 		await this.persist({ full: true })
 	}
+	async setDefaultAccount(id) {
+		await this.ready();
+		setDefaultAccount(this.data, id);
+		await this.persist({ dirtyMonths: new Set, saveMaster: true })
+	}
 	async addBudget(input) {
 		await this.ready();
 		const b = addBudget(this.data, input);
@@ -3560,9 +3660,9 @@ class PASettingTab extends PluginSettingTab {
 		containerEl.createEl("h3", { text: t("setBackup") });
 		new Setting(containerEl).setName(t("setExportJSON")).setDesc(t("setExportJSONDesc")).addButton(b => b.setButtonText(t("exportBtn")).onClick(async () => {
 			try {
-				await this.plugin.accounts.ready();
-				const json = exportToJSON(this.plugin.accounts.data);
-				downloadFile("personal-accounts-" + (new Date).toISOString().slice(0, 10) + ".json", json, "application/json;charset=utf-8");
+				await this.plugin.accounts.reload();
+				const json = exportToJSON(this.plugin.accounts.data, this.plugin.settings);
+				downloadFile("personal-accounts-backup-" + (new Date).toISOString().slice(0, 10) + ".json", json, "application/json;charset=utf-8");
 				new Notice(t("exportDone"))
 			} catch (e) {
 				new Notice("⚠ " + (e instanceof Error ? e.message : String(e)))
@@ -3570,14 +3670,26 @@ class PASettingTab extends PluginSettingTab {
 		}));
 		new Setting(containerEl).setName(t("setExportCSV")).setDesc(t("setExportCSVDesc")).addButton(b => b.setButtonText(t("exportBtn")).onClick(async () => {
 			try {
-				await this.plugin.accounts.ready();
+				await this.plugin.accounts.reload();
 				const csv = exportToCSV(this.plugin.accounts.data, this.plugin.fmt);
-				downloadFile("personal-accounts-" + (new Date).toISOString().slice(0, 10) + ".csv", csv, "text/csv;charset=utf-8");
+				downloadFile("personal-accounts-transactions-" + (new Date).toISOString().slice(0, 10) + ".csv", csv, "text/csv;charset=utf-8");
 				new Notice(t("exportDone"))
 			} catch (e) {
 				new Notice("⚠ " + (e instanceof Error ? e.message : String(e)))
 			}
 		}));
+		if (s.enableFinance) {
+			new Setting(containerEl).setName(t("setExportAccountsCSV")).setDesc(t("setExportAccountsCSVDesc")).addButton(b => b.setButtonText(t("exportBtn")).onClick(async () => {
+				try {
+					await this.plugin.accounts.reload();
+					const csv = exportAccountsToCSV(this.plugin.accounts.data, this.plugin.fmt);
+					downloadFile("personal-accounts-wallets-" + (new Date).toISOString().slice(0, 10) + ".csv", csv, "text/csv;charset=utf-8");
+					new Notice(t("exportDone"))
+				} catch (e) {
+					new Notice("⚠ " + (e instanceof Error ? e.message : String(e)))
+				}
+			}))
+		}
 
 		const csvFa = s.locale === "fa";
 		new Setting(containerEl).setName(csvFa ? "ورود اطلاعات از CSV" : "Import CSV")
@@ -3617,16 +3729,35 @@ class PASettingTab extends PluginSettingTab {
 					return
 				}
 				const clean = sanitizeData(parsed);
+				const summaryParts = [
+					clean.accounts.length + " " + t("statAccountsCount"),
+					clean.budgets.length + " " + t("budgetsTitle"),
+					clean.recurring.length + " " + t("recurringTitle"),
+					clean.people.length + " " + t("tabPeople"),
+					clean.transactions.length + " " + t("tabTransactions")
+				];
 				new ConfirmModal(this.app, {
 					title: t("setImportJSON"),
-					lines: [clean.people.length + " " + t("tabPeople") + " · " + clean.accounts.length + " " + t("statAccountsCount") + " · " + clean.transactions.length + " " + t("tabTransactions"), t("setImportJSONDesc")],
+					lines: [summaryParts.join(" · "), t("setImportJSONDesc")],
 					confirmLabel: t("importBtn"),
 					danger: true,
 					onConfirm: async () => {
 						try {
+							if (parsed && parsed.settings && typeof parsed.settings === "object") {
+								const ps = parsed.settings;
+								if (typeof ps.enableDebts === "boolean") this.plugin.settings.enableDebts = ps.enableDebts;
+								if (typeof ps.enableFinance === "boolean") this.plugin.settings.enableFinance = ps.enableFinance;
+								if (ps.currency) this.plugin.settings.currency = ps.currency;
+								if (Array.isArray(ps.categories) && ps.categories.length) this.plugin.settings.categories = ps.categories;
+								if (Array.isArray(ps.expenseCategories) && ps.expenseCategories.length) this.plugin.settings.expenseCategories = ps.expenseCategories;
+								if (Array.isArray(ps.incomeCategories) && ps.incomeCategories.length) this.plugin.settings.incomeCategories = ps.incomeCategories;
+								if (Array.isArray(ps.savedViews)) this.plugin.settings.savedViews = ps.savedViews;
+								await this.plugin.saveData({ settings: this.plugin.settings, settingsVersion: this.plugin.settings.settingsVersion })
+							}
 							this.plugin.accounts.data = clean;
 							await this.plugin.accounts.persist({ full: true });
-							new Notice(t("importDone"))
+							new Notice(t("importDone"));
+							this.display()
 						} catch (err) {
 							new Notice("⚠ " + t("importError") + ": " + (err instanceof Error ? err.message : String(err)))
 						}
@@ -3695,10 +3826,31 @@ function inputText(placeholder) {
 	return i
 }
 
+function attachAvak(inputEl, opts = {}) {
+	const avak = window.AvakAPI;
+	if (!avak || typeof avak.attachToInput !== "function" || !inputEl) return null;
+	let container = opts.buttonContainer;
+	if (!container && inputEl.parentElement) {
+		const wrap = el("div", "pa-avak-wrap" + (inputEl.tagName === "TEXTAREA" ? " is-textarea" : ""));
+		inputEl.parentElement.insertBefore(wrap, inputEl);
+		wrap.appendChild(inputEl);
+		container = wrap;
+	}
+	return avak.attachToInput(inputEl, {
+		uiLanguage: CURRENT.locale || "fa",
+		mode: opts.mode || "append",
+		buttonClass: "pa-avak-mic",
+		...opts,
+		buttonContainer: container
+	});
+}
+
 function field(parent, label, input) {
 	const w = parent.createDiv("pa-field");
 	w.createEl("label").setText(label);
 	w.appendChild(input);
+	const isText = (input.tagName === "TEXTAREA") || (input.tagName === "INPUT" && input.type === "text" && input.inputMode !== "decimal" && !input.classList.contains("pa-date-input"));
+	if (isText) attachAvak(input);
 	return w
 }
 
@@ -4468,11 +4620,21 @@ class AccountModal extends Modal {
 		note.value = a && a.note || "";
 		field(form, t("fNote"), note);
 
+		const defRow = form.createDiv("pa-check-row");
+		const defChk = document.createElement("input");
+		defChk.type = "checkbox";
+		defChk.id = "pa-acc-default-chk";
+		defChk.checked = a ? Boolean(a.isDefault) : ((this.store.data.accounts || []).length === 0);
+		const defLbl = document.createElement("label");
+		defLbl.setAttribute("for", "pa-acc-default-chk");
+		defLbl.setText(t("setAsDefaultAcc"));
+		defRow.append(defChk, defLbl);
+
 		const submit = async () => {
 			const n = name.value.trim();
 			if (!n) return fail(t("nameRequired"));
 			const bal = cleanNumber(initInput.value);
-			const payload = { name: n, type: typeSel.value, initialBalance: bal, note: note.value.trim() };
+			const payload = { name: n, type: typeSel.value, initialBalance: bal, isDefault: defChk.checked, note: note.value.trim() };
 			if (a) await this.store.updateAccount(a.id, payload);
 			else await this.store.addAccount(payload);
 			new Notice(t("accountSaved"));
@@ -4596,8 +4758,9 @@ class RecurringModal extends Modal {
 
 		const accSel = document.createElement("select");
 		accSel.appendChild(new Option(t("noAccount"), ""));
-		for (const a of this.store.data.accounts || []) accSel.appendChild(new Option(a.name, a.id));
-		accSel.value = r && r.accountId || "";
+		for (const a of sortedAccounts(this.store.data.accounts)) accSel.appendChild(new Option((a.isDefault ? "★ " : "") + a.name, a.id));
+		const recDefAcc = getDefaultAccount(this.store.data);
+		accSel.value = r ? (r.accountId || "") : (recDefAcc ? recDefAcc.id : "");
 		const accField = field(form, t("fAccount"), accSel);
 
 		const catSel = document.createElement("select");
@@ -4809,12 +4972,11 @@ class TransactionFormModal extends Modal {
 		amountInputBox.appendChild(amount);
 		const amtFmt = attachAmountInput(amount, () => CURRENT.locale === "fa");
 		amtFmt.refresh();
-		attachTooltip(amount, t("tipAmount"), null, { both: true, delay: 700 });
+
 
 		const amountWordsEl = amountFieldWrap.createDiv("pa-amount-words");
 		const updateAmountWords = () => {
-			let v = parseAmount(amount.value);
-			if (v === null) v = evalAmountExpr(amount.value);
+			const v = parseAmount(amount.value);
 			if (v && v > 0) {
 				if (fa) {
 					const w = numberToPersianWords(v);
@@ -4849,8 +5011,7 @@ class TransactionFormModal extends Modal {
 			const chip = el("button", "pa-quick-chip", pr.label);
 			chip.type = "button";
 			chip.onclick = () => {
-				let cur = parseAmount(amount.value);
-				if (cur === null) cur = evalAmountExpr(amount.value) || 0;
+				const cur = parseAmount(amount.value) || 0;
 				amount.value = String(cur + pr.add);
 				amtFmt.refresh();
 				updateAmountWords()
@@ -4864,20 +5025,22 @@ class TransactionFormModal extends Modal {
 		updateAmountWords();
 
 		/* ۳) حساب مبدأ و مقصد (در حالت انتقال کنار هم در یک ردیف) */
-		const accountsList = this.store.data.accounts || [];
+		const accountsList = sortedAccounts(this.store.data.accounts);
+		const defAcc = getDefaultAccount(this.store.data);
 		const accRowWrap = mainPane.createDiv("pa-acc-row-wrap");
 
 		const accSel = document.createElement("select");
 		accSel.appendChild(new Option(t("noAccount"), ""));
-		for (const a of accountsList) accSel.appendChild(new Option(a.name, a.id));
-		accSel.value = editing && this.existing.accountId ? this.existing.accountId : preset.accountId || (accountsList[0] ? accountsList[0].id : "");
+		for (const a of accountsList) accSel.appendChild(new Option((a.isDefault ? "★ " : "") + a.name, a.id));
+		accSel.value = editing && this.existing.accountId ? this.existing.accountId : preset.accountId || (defAcc ? defAcc.id : "");
 		const accFieldWrap = field(accRowWrap, t("fAccount"), accSel);
 		const accLabelEl = accFieldWrap.querySelector("label");
 
 		const toAccSel = document.createElement("select");
 		toAccSel.appendChild(new Option(t("noAccount"), ""));
-		for (const a of accountsList) toAccSel.appendChild(new Option(a.name, a.id));
-		toAccSel.value = editing && this.existing.toAccountId ? this.existing.toAccountId : (accountsList[1] ? accountsList[1].id : "");
+		for (const a of accountsList) toAccSel.appendChild(new Option((a.isDefault ? "★ " : "") + a.name, a.id));
+		const fallbackTo = accountsList.find(a => a.id !== accSel.value);
+		toAccSel.value = editing && this.existing.toAccountId ? this.existing.toAccountId : (fallbackTo ? fallbackTo.id : "");
 		const toAccFieldWrap = field(accRowWrap, t("fToAccount"), toAccSel);
 
 		/* ۴) شخص (فقط برای طلب و بدهی) */
@@ -4896,6 +5059,7 @@ class TransactionFormModal extends Modal {
 			personInput.setAttribute("list", "pa-person-options");
 			personInput.value = this.existing ? this.store.personName(this.existing.personId) : preset.personName || "";
 			personInputBox.appendChild(personInput);
+			attachAvak(personInput, { buttonContainer: personInputBox });
 			const dl = document.createElement("datalist");
 			dl.id = "pa-person-options";
 			for (const p of this.store.data.people) dl.appendChild(new Option(p.name, p.name));
@@ -5042,8 +5206,7 @@ class TransactionFormModal extends Modal {
 				switchTab("details");
 				return
 			}
-			let amountVal = parseAmount(amount.value);
-			if (amountVal === null) amountVal = evalAmountExpr(amount.value);
+			const amountVal = parseAmount(amount.value);
 			if (amountVal === null || amountVal <= 0) {
 				switchTab("main");
 				amount.focus();
@@ -6715,14 +6878,14 @@ class AccountsView extends ItemView {
 			const allAcc = el("a", "pa-link", t("viewAll"));
 			allAcc.onclick = () => this.navigate({ screen: "accounts" });
 			accTitle.appendChild(allAcc);
-			const accs = [...L.accountBalances.values()];
+			const accs = [...L.accountBalances.values()].sort((a, b) => (b.account.isDefault ? 1 : 0) - (a.account.isDefault ? 1 : 0));
 			if (!accs.length) {
 				accCard.createDiv("pa-empty").setText(t("noAccounts"))
 			} else {
 				const grid = accCard.createDiv("pa-acc-mini-grid");
 				for (const ab of accs.slice(0, 6)) {
-					const chip = grid.createDiv("pa-acc-mini");
-					chip.createDiv("pa-acc-mini-name").setText(ab.account.name);
+					const chip = grid.createDiv("pa-acc-mini" + (ab.account.isDefault ? " is-default" : ""));
+					chip.createDiv("pa-acc-mini-name").setText((ab.account.isDefault ? "★ " : "") + ab.account.name);
 					chip.createDiv("pa-acc-mini-type").setText(accountTypeLabel(ab.account.type));
 					chip.createDiv("pa-acc-mini-bal pa-money " + (ab.balance >= 0 ? "pos" : "neg")).setText(fmt.amount(ab.balance));
 					chip.onclick = () => this.navigate({ screen: "accounts" })
@@ -6778,18 +6941,26 @@ class AccountsView extends ItemView {
 		addAccBtn.onclick = () => new AccountModal(this.app, store, null).open();
 		accHead.appendChild(addAccBtn);
 
-		const accs = [...L.accountBalances.values()];
+		const accs = [...L.accountBalances.values()].sort((a, b) => (b.account.isDefault ? 1 : 0) - (a.account.isDefault ? 1 : 0));
 		if (!accs.length) {
 			accCard.createDiv("pa-empty").setText(t("noAccounts"))
 		} else {
 			const grid = accCard.createDiv("pa-acc-grid");
 			for (const ab of accs) {
-				const c = grid.createDiv("pa-acc-card");
+				const c = grid.createDiv("pa-acc-card" + (ab.account.isDefault ? " is-default" : ""));
 				const top = c.createDiv("pa-acc-top");
 				const info = top.createDiv();
 				info.createDiv("pa-acc-name").setText(ab.account.name);
-				info.createDiv("pa-chip").setText(accountTypeLabel(ab.account.type));
+				const badges = info.createDiv("pa-acc-badges");
+				badges.createSpan("pa-chip").setText(accountTypeLabel(ab.account.type));
+				if (ab.account.isDefault) badges.createSpan("pa-chip pa-chip-default").setText("★ " + t("defaultAccBadge"));
 				const btns = top.createDiv("pa-acc-btns");
+				const starBtn = iconButton("star", t("setAsDefaultAcc"), async () => {
+					await store.setDefaultAccount(ab.account.id);
+					new Notice("★ " + ab.account.name + " — " + t("defaultAccSaved"))
+				});
+				if (ab.account.isDefault) starBtn.addClass("is-default-star");
+				btns.appendChild(starBtn);
 				btns.appendChild(iconButton("pencil", t("edit"), () => new AccountModal(this.app, store, ab.account).open()));
 				btns.appendChild(iconButton("trash-2", t("delete"), () => {
 					new ConfirmModal(this.app, {
@@ -6885,6 +7056,7 @@ class AccountsView extends ItemView {
 		search.placeholder = t("searchPeople");
 		search.value = this.nav.search;
 		bar.appendChild(search);
+		attachAvak(search, { mode: "replace" });
 		const add = el("button", "pa-btn primary", t("addPersonBtn"));
 		add.onclick = () => new PersonModal(this.app, store, null, {}).open();
 		bar.appendChild(add);
@@ -7055,6 +7227,7 @@ class AccountsView extends ItemView {
 		sortSel.value = this.nav.sort;
 
 		bar.append(search, filterSel);
+		attachAvak(search, { mode: "replace" });
 		if (accFilter) bar.appendChild(accFilter);
 		bar.append(catFilter, sortSel);
 
@@ -7339,13 +7512,15 @@ class WhatsNewModal extends Modal {
 			{ icon: "folder-kanban", title: "ذخیره‌سازی ماهانه (یک فایل برای هر ماه)", description: "تراکنش‌ها به تفکیک ماه در پوشهٔ Transactions و اطلاعات پایه در Master.md ذخیره می‌شوند تا سرعت همیشه بالا بماند." },
 			{ icon: "wallet", title: "مدیریت حساب‌ها، درآمد، هزینه و انتقال وجه", description: "کیف‌پول و حساب بانکی بسازید، هزینه‌ها و درآمدهای روزانه را ثبت کنید و موجودی واقعی خود را ببینید." },
 			{ icon: "target", title: "بودجه‌بندی ماهانه و تراکنش‌های تکراری", description: "برای هر دسته سقف ماهانه تعیین کنید و تراکنش‌های ثابت ماهانه را با یک کلیک ثبت نمایید." },
-			{ icon: "bar-chart-3", title: "نمودار درآمد در برابر هزینه و دارایی خالص", description: "روند پس‌انداز، سهم دسته‌های هزینه و دارایی خالص کل را در داشبورد و تحلیل ببینید." }
+			{ icon: "bar-chart-3", title: "نمودار درآمد در برابر هزینه و دارایی خالص", description: "روند پس‌انداز، سهم دسته‌های هزینه و دارایی خالص کل را در داشبورد و تحلیل ببینید." },
+			{ icon: "mic", title: "تایپ صوتی آفلاین با Avak", description: "در صورت فعال بودن افزونهٔ Avak، آیکون میکروفون داخل کادرهای جست‌وجو، شرح، یادداشت و نام‌ها نمایش داده می‌شود." }
 		] : [
 			{ icon: "sliders-horizontal", title: "Modular Mode Switcher", description: "Use the plugin for Debts & Receivables only, Personal Finance only, or Both together." },
 			{ icon: "folder-kanban", title: "Monthly Markdown Files", description: "Transactions are saved in monthly files inside Transactions/ with Master.md for accounts, budgets, and people." },
 			{ icon: "wallet", title: "Accounts, Income, Expenses & Transfers", description: "Manage bank accounts and cash wallets, record daily income/expenses, and transfer between accounts." },
 			{ icon: "target", title: "Monthly Budgets & Recurring Templates", description: "Set monthly spending limits per category with progress bars and 1-click recurring transactions." },
-			{ icon: "bar-chart-3", title: "Income vs Expense Charts & Net Worth", description: "Track real Net Worth, savings rate, and monthly income vs expense breakdowns." }
+			{ icon: "bar-chart-3", title: "Income vs Expense Charts & Net Worth", description: "Track real Net Worth, savings rate, and monthly income vs expense breakdowns." },
+			{ icon: "mic", title: "Offline Voice Input with Avak", description: "When the Avak plugin is enabled, a microphone button appears inside search bars, notes, descriptions, and name fields." }
 		];
 		this.modalEl.addClass("pa-plugin-modal", "pa-whats-new-modal");
 		this.titleEl.setText(fa ? "تازه‌های نسخه " + version : "What's new in " + version);

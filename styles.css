@@ -3030,3 +3030,73 @@ body .modal.pa-plugin-modal .pa-field.pa-hidden,
 body .modal.pa-plugin-modal .pa-acc-row-wrap.pa-hidden {
   display: none;
 }
+.pa-avak-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+	width: 100%;
+	flex: 0 0 auto;
+}
+.pa-toolbar > .pa-avak-wrap {
+	flex: 1 1 200px;
+	width: auto;
+}
+.pa-avak-wrap > input,
+.pa-avak-wrap > textarea {
+	width: 100%;
+	padding-inline-end: 36px !important;
+}
+.pa-avak-wrap > .pa-avak-mic {
+	position: absolute;
+	inset-inline-end: 6px;
+	top: 50%;
+	transform: translateY(-50%);
+	margin: 0;
+	width: 26px;
+	height: 26px;
+	min-width: 26px;
+	border: none;
+	background: transparent;
+}
+.pa-avak-wrap.is-textarea > .pa-avak-mic {
+	top: 8px;
+	transform: none;
+}
+.pa-avak-wrap > .pa-avak-mic:hover {
+	background: var(--background-modifier-hover);
+}
+.pa-avak-wrap > .pa-avak-mic.is-recording {
+	background: #ef4444;
+	color: #fff;
+}
+.pa-input-icon-wrap {
+	display: flex;
+	align-items: center;
+}
+.pa-input-icon-wrap > .pa-avak-mic {
+	flex-shrink: 0;
+	width: 26px;
+	height: 26px;
+	min-width: 26px;
+	margin: 0 4px;
+	border: none;
+	background: transparent;
+}
+.pa-rtl .pa-avak-wrap,
+.pa-rtl-modal .pa-avak-wrap {
+	direction: rtl;
+}
+.pa-rtl .pa-avak-wrap > input,
+.pa-rtl .pa-avak-wrap > textarea,
+.pa-rtl-modal .pa-avak-wrap > input,
+.pa-rtl-modal .pa-avak-wrap > textarea {
+	direction: rtl;
+	text-align: right;
+	padding-left: 36px !important;
+	padding-right: 10px !important;
+}
+.pa-rtl .pa-avak-wrap > .pa-avak-mic,
+.pa-rtl-modal .pa-avak-wrap > .pa-avak-mic {
+	left: 6px;
+	right: auto;
+}
