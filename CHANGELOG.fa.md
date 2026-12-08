@@ -1,103 +1,43 @@
-# Personal Accounts Changelog
----
+# Avak Changelog
 
-# فهرست تغییرات Personal Accounts
+## [1.0.9] - 2026-12-07
 
-## [۳.۰.۴] - ۱۴۰۵/۰۹/۱۷
+### ✨ New Features
+- **Pause & Resume Support:** Pause and resume both live dictation and audio file transcription (in both the floating bar and modal) without losing context.
+- **Live Insertion During Audio File Transcription:** Background file transcription now streams committed sentences directly into the pinned target note in real time.
+- **Cross-Vault Session Detection & Remote Stop:** Detects if a recording or transcription is already running in another open Obsidian vault and prompts to stop it remotely before starting a new session.
+- **Redesigned Notices & Confirmation Modal:** Polished, theme-aware corner notices with status icons and accent borders, plus a redesigned confirmation dialog.
 
-### ✨ قابلیت‌های جدید و بهبودها
+### ⚡ Performance & Optimization
+- **True `Balanced` Processing Mode:** Applied real adaptive pacing between audio chunks to noticeably reduce sustained CPU load and heat compared to `Performance` mode.
 
-- **فیلتر بازه زمانی داشبورد:** اضافه شدن گزینه‌های «این هفته»، «این ماه»، «تمام زمان‌ها» و «بازه دلخواه» به داشبورد.
-- **انتخاب بازه زمانی دلخواه:** امکان تعیین تاریخ شروع و پایان برای مشاهده اطلاعات یک دوره مشخص.
-- **فیلتر تاریخ تراکنش‌ها:** اضافه شدن فیلتر بازه زمانی به بخش تراکنش‌ها با امکان مشاهده تراکنش‌های هفتگی، ماهانه، تمام زمان‌ها و بازه دلخواه.
-- **ترکیب فیلترهای تراکنش:** امکان استفاده هم‌زمان از فیلتر تاریخ، جستجو، نوع تراکنش، حساب، دسته‌بندی و مرتب‌سازی.
-
-### 🛠️ رفع ایرادها
-
-- **اصلاح نمایش فهرست تراکنش‌ها:** بازسازی بخش نمایش تراکنش‌ها برای نمایش صحیح سوابق در فایل‌های اصلاح‌شده.
-- **اعتبارسنجی بازه زمانی دلخواه:** بررسی انتخاب هر دو تاریخ و جلوگیری از ثبت بازه‌های زمانی نامعتبر.
-- **اصلاح آیکون تقویم:** حذف فلش غیرضروری کنار دکمه انتخاب تاریخ که با آیکون تقویم تداخل داشت.
-- **اصلاح کنترل‌های انتخاب تاریخ:** بهبود چینش و نمایش کنترل‌های انتخاب بازه زمانی.
-
-### 🎨 بهبود رابط کاربری
-
-- **نوار انتخاب تاریخ یک‌خطی:** قرار گرفتن تاریخ شروع، تاریخ پایان و دکمه اعمال در یک ردیف.
-- **بهبود نمایش در صفحات کوچک:** اصلاح فاصله‌ها و چینش کنترل‌های تاریخ در نمایشگرهای کوچک.
-- **طراحی ساده‌تر دکمه تقویم:** قرارگیری آیکون در مرکز دکمه و حذف عناصر بصری غیرضروری.
+### 🛠 Fixes
+- **Fixed 3-Minute Segment Stop Bug:** Automatically verifies and reloads the WebAssembly engine before each 3-minute segment so 50+ minute files transcribe smoothly without interruption.
 
 ---
 
-# قابلیت‌های موجود در نسخه ۳.۰.۳
+## [1.0.8] - 2026-12-07
 
-### 💰 مدیریت امور مالی شخصی
+### ✨ New Features
+- **What's New & Updates Modal:** Automatically opens after installation or updates, rendering clean release notes directly from the repository changelog.
+- **Quick Settings Corner Actions:** Added minimalist **Updates** and **Guide** pill buttons in the top corner of Avak Settings.
+- **Direct Auto-Insert Without Confirmation:** Transcribed text from both live dictation and audio files inserts directly at the cursor in the target note while file transcription runs smoothly in the background.
+- **Crash Recovery & Resume:** Automatically saves progress checkpoints and partial transcripts so you can restore text and resume from the exact stop timestamp if interrupted.
 
-- **ساختار ماژولار:** امکان استفاده مستقل یا هم‌زمان از ماژول مدیریت مالی و ماژول طلب و بدهی.
-- **مدیریت حساب‌ها و کیف‌پول‌ها:** پشتیبانی از حساب بانکی، پول نقد، حساب پس‌انداز و انواع دیگر حساب.
-- **ثبت درآمد و هزینه:** ثبت و دسته‌بندی درآمدها و هزینه‌های روزانه.
-- **انتقال وجه داخلی:** انتقال پول بین حساب‌ها با محاسبه خودکار موجودی حساب مبدأ و مقصد.
-- **پشتیبانی از چند واحد پول:** پشتیبانی از تومان، ریال، دلار، یورو، پوند، درهم و سایر ارزها.
-- **محاسبه دارایی و موجودی:** محاسبه خودکار مجموع موجودی حساب‌ها، دارایی خالص و مانده هر حساب.
-- **بودجه‌بندی ماهانه:** تعیین سقف هزینه برای دسته‌بندی‌های مختلف و مشاهده میزان مصرف بودجه با نوار پیشرفت.
-- **تراکنش‌های تکرارشونده:** تعریف الگوهای تکرار تراکنش و دریافت یادآوری هنگام سررسید.
+### ⚡ Performance & Optimization
+- **Long Audio File Stability (50+ min):** Automatically splits audio files longer than 3 minutes into 3-minute segments, resetting the WebAssembly session between parts to prevent memory crashes.
+- **Off-Main-Thread Resampling:** Uses native `OfflineAudioContext` for 16 kHz resampling and mono mixing without freezing the Obsidian UI.
+- **Mobile Speed & Responsiveness:** Added Ring Buffer audio capture, live queue backpressure with instant stop flush, and idle memory caching between recordings.
+- **Processing Modes & Built-in Benchmark:** Added **Performance** and **Balanced** modes plus RTF, decode time, and JS heap metrics in Settings.
 
-### 👥 مدیریت طلب‌ها و بدهی‌ها
+### 🛠 Fixes
+- **First-Time Download Progress Bar:** Displays active model name, downloaded MB, and percentage progress on initial setup.
+- **Interactive Time-Range Selector:** Upgraded dual-handle slider with draggable time window and range-only audio preview playback.
 
-- **مدیریت اشخاص:** ثبت اطلاعات تماس، یادداشت‌ها، برچسب‌ها و تاریخچه حساب افراد.
-- **مدیریت طلب و بدهی:** ثبت مبالغی که دیگران به شما بدهکارند یا شما باید پرداخت کنید.
-- **پرداخت‌های جزئی:** امکان ثبت چند پرداخت برای یک طلب یا بدهی.
-- **محاسبه خودکار مانده:** محاسبه خودکار مبلغ باقی‌مانده و خالص حساب.
-- **مدیریت تسویه:** ثبت تسویه کامل یا جزئی بدون تغییر در تراکنش اصلی.
-- **پیگیری سررسیدها:** شناسایی تراکنش‌های عقب‌افتاده، پرداخت‌های نزدیک به سررسید و تاریخ‌های پرداخت.
-- **مانده حساب اشخاص:** مشاهده خالص حساب بین شما و هر شخص.
+---
 
-### 📊 داشبورد و تحلیل مالی
+## [1.0.4] - 2026-12-01
 
-- **داشبورد مالی:** نمایش موجودی حساب‌ها، دارایی خالص، درآمد و هزینه ماهانه، نرخ پس‌انداز و شاخص‌های اصلی مالی.
-- **نمودار درآمد و هزینه:** مقایسه درآمد و هزینه در ماه‌های مختلف.
-- **تحلیل روند مالی:** بررسی روند تجمعی مطالبات و بدهی‌ها و تغییرات خالص ماهانه.
-- **تحلیل دسته‌بندی‌ها:** بررسی فعالیت مالی بر اساس دسته‌بندی با نمودارهای گرافیکی.
-- **بزرگ‌ترین بدهکاران و طلبکاران:** شناسایی افراد دارای بیشترین بدهی یا طلب.
-- **نقشه حرارتی فعالیت:** مشاهده الگوی فعالیت و ثبت تراکنش‌ها در طول زمان.
-- **تحلیل جریان نقدی:** بررسی جریان نقدی تجمعی و پیش‌بینی پرداخت‌های آینده.
-- **گزارش ماهانه:** مشاهده خلاصه ماهانه شامل تراکنش‌ها، درآمد، هزینه، پرداخت‌ها و مانده‌ها.
-
-### 🗂️ ذخیره‌سازی ماهانه مبتنی بر Markdown
-
-- **فایل‌های ماهانه:** ذخیره تراکنش‌ها در فایل‌های Markdown جداگانه داخل پوشه Transactions.
-- **فایل مرکزی Master:** نگهداری اطلاعات حساب‌ها، بودجه‌ها، اشخاص و الگوهای تکرارشونده در فایل Master.md.
-- **اطلاعات قابل ویرایش:** نگهداری اطلاعات مالی به‌صورت فایل‌های خوانا و قابل ویرایش در Vault ابسیدین.
-- **سازمان‌دهی خودکار فایل‌ها:** دسته‌بندی تراکنش‌ها بر اساس ماه و تقویم انتخاب‌شده.
-- **انتقال اطلاعات قدیمی:** انتقال داده‌های قبلی data.json به ساختار فایل‌های ماهانه Markdown، با حفظ فایل اصلی به‌عنوان پشتیبان.
-- **سازمان‌دهی مجدد فایل‌های ماهانه:** بازسازی فایل‌های تراکنش در صورت تغییر تنظیمات تقویم.
-
-### 🔎 مدیریت تراکنش‌ها
-
-- **جستجوی پیشرفته:** جستجو در تراکنش‌ها بر اساس نام، شرح، مبلغ و فیلترهای ساختاریافته.
-- **فیلتر تراکنش‌ها:** فیلتر بر اساس نوع تراکنش، حساب، دسته‌بندی و وضعیت پرداخت.
-- **مرتب‌سازی:** مرتب‌سازی بر اساس جدیدترین، قدیمی‌ترین، بیشترین مبلغ، کمترین مبلغ یا نزدیک‌ترین سررسید.
-- **نماهای ذخیره‌شده:** ذخیره جستجوها و فیلترهای پرکاربرد برای دسترسی سریع در آینده.
-- **تاریخچه تراکنش‌ها:** نمایش گروه‌بندی‌شده تراکنش‌ها و جزئیات هر رکورد.
-
-### 📅 تقویم و بومی‌سازی
-
-- **تقویم شمسی و میلادی:** پشتیبانی از هر دو سیستم تقویم.
-- **یکپارچگی با Persian Calendar:** استفاده خودکار از پلاگین Persian Calendar در صورت نصب بودن برای نمایش مناسبت‌ها و تعطیلات.
-- **مدیریت تاریخ بومی:** تبدیل و نمایش تاریخ‌ها بر اساس تقویم انتخاب‌شده.
-- **رابط فارسی و انگلیسی:** پشتیبانی از دو زبان فارسی و انگلیسی.
-- **پشتیبانی از ارقام فارسی و انگلیسی:** امکان نمایش اعداد با شیوه نگارش انتخاب‌شده.
-- **قالب‌بندی واحد پول:** نمایش مبالغ همراه با نماد ارز و جداکننده سه‌رقمی.
-
-### 📦 پشتیبان‌گیری، ورود و خروج اطلاعات
-
-- **پشتیبان کامل JSON:** خروجی شامل حساب‌ها، موجودی‌ها، بودجه‌ها، الگوهای تکرارشونده، اشخاص، تراکنش‌ها و تنظیمات.
-- **بازیابی اطلاعات JSON:** امکان وارد کردن فایل پشتیبان و بازیابی اطلاعات.
-- **خروجی CSV:** دریافت فهرست تراکنش‌ها در قالب سازگار با Excel.
-- **ورود اطلاعات CSV:** وارد کردن تراکنش‌ها همراه با پیش‌نمایش، شناسایی موارد تکراری و ایجاد پشتیبان خودکار پیش از ورود اطلاعات.
-
-### ⚡ امکانات کاربردی و سازگاری
-
-- **دسترسی سریع:** امکان افزودن سریع تراکنش و شخص و باز کردن داشبورد.
-- **یکپارچگی با Ribbon:** دسترسی مستقیم به امکانات پرکاربرد از نوار ابزار ابسیدین.
-- **پشتیبانی از Command Palette:** اجرای دستورات اصلی پلاگین از طریق Command Palette.
-- **پشتیبانی از دسکتاپ و موبایل:** طراحی‌شده برای Obsidian Desktop و Obsidian Mobile.
-- **فرم واکنش‌گرای تراکنش:** فرم دو‌تبّه با چینش فشرده و بهبود تجربه ورود اطلاعات در موبایل.
+### ✨ New Features
+- **Persian Calendar & Frontmatter Integration:** Native support for the Persian Calendar plugin API and customizable YAML frontmatter templates.
+- **Work Everywhere in Obsidian:** Voice dictation inside Frontmatter Properties, note titles, search bars, and modals.
