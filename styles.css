@@ -3765,3 +3765,35 @@ button.pa-wn-tab{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;he
     padding-inline: 14px;
   }
 }
+
+/* Final size override: match Avak's actual 660px / 86vh modal dimensions.
+   This selector intentionally outranks the older 720px/760px modal rules above. */
+body .modal.pa-whats-new-modal.pa-wn-shell {
+  width: min(92vw, 660px);
+  max-width: 660px;
+  height: auto;
+  max-height: 86vh;
+  padding: 0;
+  overflow: hidden;
+}
+body .modal.pa-whats-new-modal.pa-wn-shell .modal-content.pa-whats-new {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  max-height: 86vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+@media (max-width: 520px) {
+  body .modal.pa-whats-new-modal.pa-wn-shell {
+    width: 95vw;
+    max-width: 95vw;
+    max-height: 88vh;
+  }
+  body .modal.pa-whats-new-modal.pa-wn-shell .modal-content.pa-whats-new {
+    max-height: 88vh;
+  }
+}
