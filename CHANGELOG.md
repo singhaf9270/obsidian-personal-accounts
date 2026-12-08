@@ -3,13 +3,6 @@
 ## [3.0.6] - 2026-12-08
 
 ### Fixed
-- Remove the redundant product-name reference from the plugin manifest description.
-- Align the repository manifest, version registry, and release package metadata.
-- Publish release assets with GitHub artifact attestations for provenance verification.
-
-## [3.0.5] - 2026-12-08
-
-### Added
 - Added dashboard date filters for This Week, This Month, All Time, and Custom Range.
 - Added start and end date pickers for custom reporting periods.
 - Added transaction date filters for all transactions, this week, this month, and a custom range.
