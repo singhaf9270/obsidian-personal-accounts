@@ -7855,21 +7855,66 @@ function compareChangelogVersions(a, b) {
 	return 0;
 }
 
+const CHANGELOG_API_RELEASES = `https://api.github.com/repos/${CHANGELOG_REPO}/releases?per_page=15`;
+
+function isHtmlPayload(text) {
+	return /^\s*(?:<!doctype\s+html|<html[\s>]|<head[\s>]|<meta\s)/i.test(String(text || ""));
+}
+
+async function fetchGitHubReleasesAsEntries(forceRefresh = false) {
+	const url = CHANGELOG_API_RELEASES + (forceRefresh ? `&t=${Date.now()}` : "");
+	const res = await requestUrl({
+		url,
+		method: "GET",
+		headers: { Accept: "application/vnd.github+json" },
+		throw: false
+	});
+	if (res.status < 200 || res.status >= 300 || !Array.isArray(res.json)) return [];
+	return res.json
+		.filter(r => r && !r.draft)
+		.map(r => {
+			const ver = String(r.tag_name || r.name || "").replace(/^v/i, "").trim();
+			const date = r.published_at ? String(r.published_at).slice(0, 10) : "";
+			const body = String(r.body || "").trim();
+			return { version: ver, date, body };
+		})
+		.filter(e => e.version || e.body);
+}
+
 async function fetchPersonalAccountsChangelog(locale, forceRefresh = false) {
 	const primary = locale === "fa" ? CHANGELOG_URL_FA : CHANGELOG_URL_EN;
 	const fallback = locale === "fa" ? CHANGELOG_URL_EN : CHANGELOG_URL_FA;
 	const suffix = forceRefresh ? `?t=${Date.now()}` : "";
 	const fetchText = async url => {
 		const response = await requestUrl({ url: url + suffix, method: "GET", throw: false });
-		if (response.status < 200 || response.status >= 300 || !response.text?.trim()) {
+		if (response.status < 200 || response.status >= 300 || !response.text?.trim() || isHtmlPayload(response.text)) {
 			throw new Error(`Changelog request failed: HTTP ${response.status}`);
 		}
 		return response.text;
 	};
-	let markdown;
-	try { markdown = await fetchText(primary); }
-	catch (_) { markdown = await fetchText(fallback); }
-	return parseChangelogMarkdown(markdown);
+	let entries = [];
+	try {
+		entries = parseChangelogMarkdown(await fetchText(primary));
+	} catch (_) {
+		try { entries = parseChangelogMarkdown(await fetchText(fallback)); } catch (__) {}
+	}
+	if (entries.length <= 1) {
+		try {
+			const relEntries = await fetchGitHubReleasesAsEntries(forceRefresh);
+			if (relEntries.length > entries.length) {
+				if (entries.length === 1 && entries[0].version) {
+					const merged = [entries[0]];
+					for (const r of relEntries) {
+						if (compareChangelogVersions(r.version, entries[0].version) !== 0) merged.push(r);
+					}
+					return merged;
+				}
+				return relEntries;
+			}
+		} catch (_) {}
+	}
+	if (!entries.length) throw new Error("No changelog entries available");
+	return entries;
 }
 
 function appendChangelogInlineText(el, value) {

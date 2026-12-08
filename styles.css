@@ -2475,97 +2475,6 @@ body .modal.pa-plugin-modal .pa-btn-icon svg {
 }
 
 
-/* What's New modal */
-body .modal.pa-whats-new-modal {
-  width: min(720px, calc(100vw - 32px));
-  max-width: 720px;
-}
-body .modal.pa-whats-new-modal .modal-content {
-  padding: 18px 22px 22px;
-}
-.pa-whats-new-intro {
-  margin: 0 0 18px;
-  color: var(--text-muted);
-  line-height: 1.7;
-}
-.pa-whats-new-list {
-  display: grid;
-  gap: 10px;
-}
-.pa-whats-new-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--pa-border);
-  border-radius: 13px;
-  background: var(--background-secondary);
-}
-.pa-whats-new-icon {
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  color: var(--pa-indigo-600);
-  background: var(--pa-indigo-50);
-}
-body.theme-dark .pa-whats-new-icon {
-  color: #c7d2fe;
-  background: rgba(99, 102, 241, .18);
-}
-.pa-whats-new-icon svg {
-  width: 18px;
-  height: 18px;
-}
-.pa-whats-new-copy {
-  min-width: 0;
-  flex: 1;
-}
-.pa-whats-new-copy strong {
-  display: block;
-  margin: 0 0 4px;
-  font-size: .94em;
-  color: var(--text-normal);
-}
-.pa-whats-new-copy p {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: .86em;
-  line-height: 1.6;
-}
-.pa-whats-new-footer {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 18px;
-}
-.pa-whats-new-done {
-  min-height: 40px;
-  min-width: 120px;
-  border-radius: 10px;
-}
-@media (max-width: 600px) {
-  body .modal.pa-whats-new-modal {
-    width: calc(100vw - 20px);
-    max-width: none;
-  }
-  .pa-changelog-body {
-    max-height: 68vh;
-    padding-inline: 4px;
-  }
-  body .modal.pa-whats-new-modal .modal-content {
-    padding: 14px 14px 18px;
-  }
-  .pa-whats-new-item {
-    gap: 9px;
-    padding: 10px;
-  }
-  .pa-whats-new-footer .pa-whats-new-done {
-    width: 100%;
-  }
-}
-
 
 /* ==========================================================================
    ۲۳) نسخه ۳ — ماژول انتخاب حالت کاری، حساب‌ها/کیف‌پول‌ها و بودجه‌بندی
@@ -3266,108 +3175,6 @@ body.theme-dark button.pa-changelog-btn:hover {
   color: #ffffff;
 }
 
-/* بدنهٔ مارک‌داون Changelog */
-.pa-changelog-body {
-  max-height: min(68vh, 720px);
-  overflow-y: auto;
-  padding: 6px 8px;
-  line-height: 1.75;
-  font-size: .92em;
-  color: var(--text-normal);
-}
-.pa-changelog-body h1 {
-  display: none;
-}
-.pa-changelog-body h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 16px 0 10px;
-  padding: 8px 12px;
-  border-radius: 11px;
-  font-size: .96em;
-  font-weight: 800;
-  background: var(--pa-surface-2);
-  border: 1px solid var(--pa-border);
-  border-inline-start: 3.5px solid var(--pa-indigo-500);
-}
-.pa-changelog-body h2:first-child {
-  margin-top: 2px;
-}
-.pa-changelog-body h3 {
-  margin: 12px 0 6px;
-  font-size: .84em;
-  font-weight: 750;
-  color: var(--pa-indigo-600);
-}
-body.theme-dark .pa-changelog-body h3 {
-  color: #a5b4fc;
-}
-.pa-changelog-body ul {
-  margin: 4px 0 12px;
-  padding-inline-start: 20px;
-}
-.pa-changelog-body li {
-  margin-bottom: 5px;
-  color: var(--text-normal);
-}
-.pa-changelog-body li::marker {
-  color: var(--pa-indigo-500);
-}
-.pa-changelog-body code {
-  padding: 1px 6px;
-  border-radius: 6px;
-  font-size: .86em;
-  background: var(--pa-surface-2);
-  border: 1px solid var(--pa-border);
-}
-.pa-changelog-body hr {
-  margin: 14px 0;
-  border-color: var(--pa-border);
-}
-
-.pa-changelog-state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 36px 14px;
-  color: var(--text-muted);
-  font-size: .88em;
-}
-.pa-changelog-state.is-error {
-  color: var(--pa-rose-500);
-}
-.pa-changelog-spin svg {
-  width: 18px;
-  height: 18px;
-  animation: paSpin 1s linear infinite;
-}
-@keyframes paSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.pa-changelog-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--pa-border);
-}
-a.pa-changelog-gh {
-  font-size: .84em;
-  font-weight: 650;
-  color: var(--pa-indigo-600);
-  text-decoration: none;
-}
-a.pa-changelog-gh:hover {
-  text-decoration: underline;
-}
-body.theme-dark a.pa-changelog-gh {
-  color: #a5b4fc;
-}
 
 /* Dashboard and transaction date-range controls */
 .pa-range-bar {
@@ -3465,255 +3272,492 @@ body.theme-dark a.pa-changelog-gh {
   height: 16px;
 }
 
-/* Versioned What's New history — inspired by Avak's release-history UI */
-body .modal.pa-whats-new-modal {
-  width: min(760px, calc(100vw - 32px));
-  max-width: 760px;
-  max-height: min(86vh, 900px);
-  overflow: hidden;
-}
-body .modal.pa-whats-new-modal .modal-content {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 0;
-  max-height: calc(86vh - 60px);
-  overflow: hidden;
-  padding: 18px 20px 16px;
-}
-.pa-whats-new {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  gap: 12px;
-}
-.pa-wn-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex: 0 0 auto;
-}
-.pa-wn-identity { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.pa-wn-logo {
-  display: grid;
-  place-items: center;
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  color: var(--pa-indigo-600);
-  background: var(--pa-indigo-50);
-  border: 1px solid var(--pa-indigo-line);
-}
-body.theme-dark .pa-wn-logo { color: #c7d2fe; background: rgba(99,102,241,.16); }
-.pa-wn-logo svg { width: 20px; height: 20px; }
-.pa-wn-heading { min-width: 0; }
-.pa-wn-title { color: var(--text-normal); font-size: 1.02em; font-weight: 850; line-height: 1.4; }
-.pa-wn-subtitle { margin-top: 3px; color: var(--text-muted); font-size: .82em; line-height: 1.5; }
-button.pa-wn-refresh {
+
+/* ==========================================================================
+   ۲۷) تکمیل و یکپارچه‌سازی ظاهر داشبورد، حساب‌ها، تقویم و مودال تغییرات
+   ========================================================================== */
+
+/* نوار تاریخ امروز در بالای داشبورد */
+.pa-todayline {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--pa-border);
-  border-radius: 10px;
-  background: var(--pa-surface-2);
-  color: var(--text-muted);
-}
-button.pa-wn-refresh:hover { color: var(--pa-indigo-600); border-color: var(--pa-indigo-500); }
-button.pa-wn-refresh svg { width: 17px; height: 17px; }
-.pa-wn-update-banner {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid rgba(16,185,129,.28);
-  border-radius: 11px;
-  background: rgba(16,185,129,.08);
-  color: var(--text-normal);
-  font-size: .84em;
-}
-.pa-wn-update-link { color: var(--pa-emerald-600); font-weight: 750; text-decoration: none; }
-.pa-wn-update-link:hover { text-decoration: underline; }
-.pa-wn-tabs {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  max-width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  padding: 3px 1px 8px;
-  scrollbar-width: thin;
-}
-button.pa-wn-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  min-height: 35px;
-  padding: 6px 11px;
+  margin: 0 0 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
   border: 1px solid var(--pa-border);
-  border-radius: 10px;
   background: var(--pa-surface-2);
   color: var(--text-muted);
   font-size: .82em;
-  font-weight: 700;
-  white-space: nowrap;
+  font-weight: 600;
+  line-height: 1.5;
 }
-button.pa-wn-tab:hover { border-color: var(--pa-indigo-500); color: var(--pa-indigo-600); }
-button.pa-wn-tab.is-active {
-  border-color: var(--pa-indigo-500);
-  background: var(--pa-indigo-50);
-  color: var(--pa-indigo-700);
-  box-shadow: 0 1px 3px rgba(79,70,229,.1);
-}
-body.theme-dark button.pa-wn-tab.is-active { background: rgba(99,102,241,.18); color: #c7d2fe; }
-.pa-wn-tab-ver { font-variant-numeric: tabular-nums; }
-.pa-wn-tab-badge {
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(99,102,241,.12);
-  color: var(--pa-indigo-600);
-  font-size: .76em;
-}
-.pa-wn-tab-badge.is-current { background: rgba(16,185,129,.12); color: var(--pa-emerald-600); }
-.pa-wn-body {
-  flex: 1 1 auto;
-  min-height: 100px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 2px 3px 8px;
-}
-.pa-wn-meta {
+
+/* ردیف چک‌باکس در مودال‌ها (مثل تنظیم حساب پیش‌فرض) */
+.pa-check-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding: 9px 11px;
-  border: 1px solid var(--pa-border);
+  gap: 9px;
+  margin: 4px 0 14px;
+  padding: 9px 12px;
   border-radius: 11px;
-  background: var(--pa-surface-2);
-}
-.pa-wn-meta-left { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.pa-wn-meta-version { color: var(--text-normal); font-weight: 850; font-variant-numeric: tabular-nums; }
-.pa-wn-meta-date { color: var(--text-muted); font-size: .8em; font-variant-numeric: tabular-nums; }
-.pa-wn-status { padding: 2px 8px; border-radius: 999px; font-size: .72em; font-weight: 750; }
-.pa-wn-status.is-latest { color: var(--pa-indigo-700); background: var(--pa-indigo-100); }
-.pa-wn-status.is-installed { color: var(--pa-emerald-600); background: rgba(16,185,129,.13); }
-body.theme-dark .pa-wn-status.is-latest { color: #c7d2fe; background: rgba(99,102,241,.2); }
-.pa-wn-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
-.pa-wn-section {
-  min-width: 0;
-  padding: 12px 13px;
   border: 1px solid var(--pa-border);
-  border-radius: 12px;
-  background: var(--pa-surface);
+  background: var(--pa-surface-2);
+  cursor: pointer;
 }
-.pa-wn-section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
-.pa-wn-section-icon { display: inline-flex; align-items: center; justify-content: center; width: 27px; height: 27px; flex: 0 0 27px; border-radius: 8px; background: var(--pa-surface-2); color: var(--pa-indigo-600); }
-.pa-wn-section-icon svg { width: 15px; height: 15px; }
-.pa-wn-section-title { color: var(--text-normal); font-size: .86em; font-weight: 800; }
-.pa-wn-section.is-feature .pa-wn-section-icon { color: var(--pa-emerald-600); background: rgba(16,185,129,.1); }
-.pa-wn-section.is-perf .pa-wn-section-icon { color: var(--pa-amber-600); background: rgba(245,158,11,.12); }
-.pa-wn-section.is-fix .pa-wn-section-icon { color: var(--pa-rose-600); background: rgba(239,68,68,.09); }
-.pa-wn-items { display: flex; flex-direction: column; gap: 9px; }
-.pa-wn-item { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
-.pa-wn-item-bullet { flex: 0 0 6px; width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: var(--pa-indigo-500); }
-.pa-wn-item-text { min-width: 0; flex: 1; line-height: 1.65; }
-.pa-wn-item-title { display: block; color: var(--text-normal); font-size: .84em; font-weight: 750; }
-.pa-wn-item-desc { color: var(--text-muted); font-size: .81em; overflow-wrap: anywhere; }
-.pa-wn-markdown { line-height: 1.75; }
-.pa-wn-retry { margin-inline-start: 8px; }
-.pa-wn-body .pa-changelog-state { min-height: 130px; }
-.pa-whats-new .pa-changelog-footer { flex: 0 0 auto; margin-top: 0; }
-@media (max-width: 650px) {
-  body .modal.pa-whats-new-modal { width: calc(100vw - 18px); max-width: none; max-height: 88vh; }
-  body .modal.pa-whats-new-modal .modal-content { max-height: calc(88vh - 54px); padding: 13px 13px 12px; gap: 9px; }
-  .pa-wn-sections { grid-template-columns: minmax(0, 1fr); }
-  .pa-wn-header { gap: 8px; }
-  .pa-wn-logo { width: 36px; height: 36px; flex-basis: 36px; }
-  .pa-wn-title { font-size: .94em; }
-  .pa-wn-subtitle { font-size: .76em; }
-  .pa-wn-meta { align-items: flex-start; }
+.pa-check-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--pa-indigo-600);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.pa-check-row label {
+  margin: 0;
+  font-size: .86em;
+  font-weight: 650;
+  color: var(--text-normal);
+  cursor: pointer;
+  user-select: none;
 }
 
-/* What's New — visual structure matched to Avak */
-.modal.pa-wn-shell{width:min(92vw,660px);max-width:660px;max-height:86vh;height:auto;padding:0;overflow:hidden;display:flex;flex-direction:column;border-radius:14px;border:1px solid var(--background-modifier-border);background:var(--background-primary);box-shadow:0 18px 50px rgba(0,0,0,.28)}
-.modal.pa-wn-shell .modal-close-button{display:none}.modal.pa-wn-shell .modal-content.pa-whats-new{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:86vh;gap:0;padding:0;margin:0;overflow:hidden}
-.pa-wn-header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 16px;border-bottom:1px solid var(--background-modifier-border);background:linear-gradient(135deg,color-mix(in srgb,var(--interactive-accent) 10%,var(--background-secondary)) 0%,var(--background-primary) 100%)}
-.pa-wn-identity{display:flex;align-items:center;gap:12px;min-width:0}.pa-wn-logo{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;color:var(--text-on-accent);background:var(--interactive-accent);box-shadow:0 4px 14px color-mix(in srgb,var(--interactive-accent) 30%,transparent)}.pa-wn-logo svg{width:20px;height:20px}
-.pa-wn-heading{min-width:0}.pa-wn-title{color:var(--text-normal);font-size:1.05rem;font-weight:var(--font-semibold);line-height:1.35}.pa-wn-subtitle{margin-top:2px;color:var(--text-muted);font-size:var(--font-ui-smaller)}
-.pa-wn-header-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}button.pa-wn-refresh{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid var(--background-modifier-border);border-radius:50%;background:var(--background-primary);color:var(--text-muted);cursor:pointer}button.pa-wn-refresh:hover{border-color:var(--interactive-accent);color:var(--text-normal)}button.pa-wn-refresh svg{width:14px;height:14px}
-.pa-wn-update-banner{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 22px;border-bottom:1px solid hsla(145,65%,42%,.25);border-radius:0;background:hsla(145,65%,42%,.11);color:var(--text-normal);font-size:var(--font-ui-smaller)}.pa-wn-update-link{color:var(--interactive-accent);font-weight:var(--font-semibold);text-decoration:none;white-space:nowrap}
-.pa-wn-tabs{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:10px 22px;border-bottom:1px solid var(--background-modifier-border);background:var(--background-secondary);overflow-x:auto;scrollbar-width:thin}
-button.pa-wn-tab{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;height:28px;min-height:28px;padding:0 11px;border:1px solid var(--background-modifier-border);border-radius:999px;background:var(--background-primary);color:var(--text-muted);font-size:var(--font-ui-smaller);cursor:pointer;white-space:nowrap}button.pa-wn-tab:hover{border-color:var(--interactive-accent);color:var(--text-normal)}button.pa-wn-tab.is-active{border-color:var(--interactive-accent);background:var(--interactive-accent);color:var(--text-on-accent);box-shadow:none}
-.pa-wn-tab-ver{font-family:var(--font-monospace);font-weight:var(--font-semibold);font-variant-numeric:tabular-nums}.pa-wn-tab-badge{padding:0 5px;border-radius:999px;background:rgba(255,255,255,.2);font-size:10px}.pa-wn-tab:not(.is-active) .pa-wn-tab-badge{background:var(--background-modifier-hover);color:var(--text-muted)}
-.pa-wn-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 22px 20px;display:flex;flex-direction:column;gap:14px}.pa-wn-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:180px;text-align:center;color:var(--text-muted);font-size:var(--font-ui-small)}.pa-wn-state.is-error{color:var(--text-error)}
-.pa-wn-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0;padding:0;border:0;background:transparent}.pa-wn-meta-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pa-wn-meta-version{color:var(--text-normal);font-family:var(--font-monospace);font-size:1rem;font-weight:700}.pa-wn-meta-date{color:var(--text-muted);font-size:var(--font-ui-smaller);font-variant-numeric:tabular-nums}
-.pa-wn-status{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:var(--font-medium)}.pa-wn-status.is-latest{color:var(--interactive-accent);background:color-mix(in srgb,var(--interactive-accent) 16%,transparent)}.pa-wn-status.is-installed{color:var(--text-success);background:hsla(145,65%,42%,.15)}
-.pa-wn-sections{display:flex;flex-direction:column;gap:12px}.pa-wn-section{min-width:0;padding:14px 16px;border:1px solid var(--background-modifier-border);border-radius:12px;background:var(--background-secondary)}.pa-wn-section-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--background-modifier-border)}
-.pa-wn-section-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:0 0 24px;border-radius:7px;background:color-mix(in srgb,var(--interactive-accent) 14%,transparent);color:var(--interactive-accent)}.pa-wn-section.is-perf .pa-wn-section-icon{background:hsla(38,92%,50%,.15);color:#d97706}.pa-wn-section.is-fix .pa-wn-section-icon{background:hsla(145,65%,42%,.15);color:var(--text-success)}.pa-wn-section-icon svg{width:14px;height:14px}
-.pa-wn-section-title{color:var(--text-normal);font-size:var(--font-ui-small);font-weight:var(--font-semibold)}.pa-wn-items{display:flex;flex-direction:column;gap:10px}.pa-wn-item{display:flex;align-items:flex-start;gap:10px;min-width:0}.pa-wn-item-bullet{flex:0 0 6px;width:6px;height:6px;margin-top:8px;border-radius:50%;background:var(--interactive-accent);opacity:.75}.pa-wn-section.is-perf .pa-wn-item-bullet{background:#d97706}.pa-wn-section.is-fix .pa-wn-item-bullet{background:var(--text-success)}
-.pa-wn-item-text{flex:1 1 auto;min-width:0;line-height:1.5}.pa-wn-item-title{display:block;margin-bottom:2px;color:var(--text-normal);font-size:var(--font-ui-small);font-weight:var(--font-semibold)}.pa-wn-item-desc{color:var(--text-muted);font-size:var(--font-ui-smaller);line-height:1.75;overflow-wrap:anywhere}.pa-wn-inline-code{padding:1px 5px;border:1px solid var(--background-modifier-border);border-radius:4px;background:var(--background-primary);color:var(--text-normal);font-family:var(--font-monospace);font-size:.9em}
-.pa-wn-footer{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 22px;border-top:1px solid var(--background-modifier-border);background:var(--background-secondary)}.pa-wn-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.pa-wn-footer-link{display:inline-flex;align-items:center;gap:5px;color:var(--text-muted);font-size:var(--font-ui-smaller);text-decoration:none}.pa-wn-footer-link:hover{color:var(--interactive-accent);text-decoration:none}.pa-wn-link-icon{display:inline-flex}.pa-wn-link-icon svg{width:13px;height:13px}.pa-wn-close-btn{min-height:32px;padding:0 18px}
-@media(max-width:520px){.modal.pa-wn-shell{width:95vw;max-width:95vw;max-height:88vh}.modal.pa-wn-shell .modal-content.pa-whats-new{max-height:88vh}.pa-wn-header,.pa-wn-tabs,.pa-wn-body,.pa-wn-footer{padding-inline:14px}.pa-wn-header{gap:8px}.pa-wn-logo{width:36px;height:36px;flex-basis:36px}.pa-wn-title{font-size:.94rem}.pa-wn-footer{align-items:flex-start}}
+/* حساب اصلی (پیش‌فرض) — نشان، ستاره و کادر متمایز */
+.pa-acc-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pa-view .pa-chip.pa-chip-default {
+  background: rgba(245, 158, 11, .14);
+  color: var(--pa-amber-600);
+  border: 1px solid rgba(245, 158, 11, .32);
+  font-weight: 700;
+}
+.theme-dark .pa-view .pa-chip.pa-chip-default {
+  background: rgba(245, 158, 11, .18);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, .35);
+}
+.pa-acc-card.is-default,
+.pa-acc-mini.is-default {
+  border-color: rgba(245, 158, 11, .45);
+  box-shadow: 0 3px 12px rgba(245, 158, 11, .08);
+}
+button.pa-btn.icon.is-default-star {
+  color: var(--pa-amber-500);
+  border-color: rgba(245, 158, 11, .4);
+  background: rgba(245, 158, 11, .1);
+}
+button.pa-btn.icon.is-default-star svg {
+  fill: currentColor;
+}
 
-/* What's New — natural-height stacked sections (same flow as Avak) */
-.modal.pa-wn-shell {
+/* بهبود پاپ‌آپ تقویم (چون مستقیماً به body اضافه می‌شود) */
+.pa-cal-pop {
+  border: 1px solid var(--pa-indigo-line);
+  border-radius: 16px;
+  box-shadow: 0 14px 38px rgba(15, 23, 42, .22);
+  padding: 10px;
+}
+.pa-cal-pop .pa-cal-head {
+  padding: 5px 6px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: var(--pa-indigo-50);
+  color: var(--pa-indigo-700);
+}
+body.theme-dark .pa-cal-pop .pa-cal-head {
+  background: #1b2740;
+  color: #c7d2fe;
+}
+.pa-cal-pop button.pa-cal-day.today:not(.selected) {
+  box-shadow: inset 0 0 0 1.5px var(--pa-indigo-500);
+  background: rgba(99, 102, 241, .09);
+  color: var(--pa-indigo-600);
+  font-weight: 750;
+}
+body.theme-dark .pa-cal-pop button.pa-cal-day.today:not(.selected) {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, .18);
+}
+.pa-cal-pop button.pa-cal-day.selected {
+  background: var(--pa-indigo-600);
+  color: #ffffff;
+  font-weight: 700;
+}
+.pa-cal-pop button.pa-cal-day.selected:hover {
+  background: var(--pa-indigo-700);
+}
+
+/* اسکرول‌بار ظریف برای لیست‌ها */
+.pa-scroll,
+body .modal.pa-wn-shell .pa-wn-body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--background-modifier-border-hover, var(--pa-border)) transparent;
+}
+
+/* انیمیشن چرخش آیکون بارگذاری */
+.pa-changelog-spin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pa-changelog-spin svg {
+  width: 20px;
+  height: 20px;
+  animation: paSpin 1s linear infinite;
+}
+@keyframes paSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   ۲۸) مودال تازه‌ها و تاریخچه تغییرات (WhatsNewModal) — یکپارچه و بدون تداخل
+   ========================================================================== */
+
+body .modal.pa-plugin-modal.pa-whats-new-modal.pa-wn-shell {
   width: min(92vw, 660px);
   max-width: 660px;
-  max-height: 86vh;
   height: auto;
+  max-height: 86vh;
   padding: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, .28);
 }
-.modal.pa-wn-shell .modal-content.pa-whats-new {
+
+/* حذف هدر پیش‌فرض ابسیدین، دکمه بستن پیش‌فرض و نوار رنگی بالای pa-plugin-modal */
+body .modal.pa-wn-shell::before,
+body .modal.pa-wn-shell .modal-header,
+body .modal.pa-wn-shell .modal-close-button {
+  display: none;
+}
+
+body .modal.pa-wn-shell .modal-content.pa-whats-new.pa-wn-container {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 0;
   min-height: 0;
   max-height: 86vh;
   margin: 0;
   padding: 0;
+  gap: 0;
   overflow: hidden;
 }
-.modal.pa-wn-shell .modal-close-button { display: none; }
 
-/* Never use a two-column grid here: each section keeps its own content height. */
-.modal.pa-wn-shell .pa-wn-body .pa-wn-sections {
-  display: flex;
+/* هدر مودال تغییرات */
+body .modal.pa-wn-shell .pa-wn-header {
   flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--interactive-accent) 10%, var(--background-secondary)) 0%,
+    var(--background-primary) 100%
+  );
+}
+
+body .modal.pa-wn-shell .pa-wn-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+body .modal.pa-wn-shell .pa-wn-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: none;
+  color: var(--text-on-accent);
+  background: var(--interactive-accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--interactive-accent) 30%, transparent);
+}
+
+body .modal.pa-wn-shell .pa-wn-logo svg {
+  width: 20px;
+  height: 20px;
+}
+
+body .modal.pa-wn-shell .pa-wn-heading {
+  min-width: 0;
+}
+
+body .modal.pa-wn-shell .pa-wn-title {
+  color: var(--text-normal);
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+body .modal.pa-wn-shell .pa-wn-subtitle {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.45;
+}
+
+body .modal.pa-wn-shell .pa-wn-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+body .modal.pa-wn-shell button.pa-wn-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 50%;
+  background: var(--background-primary);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+body .modal.pa-wn-shell button.pa-wn-refresh:hover {
+  border-color: var(--interactive-accent);
+  color: var(--text-normal);
+}
+
+body .modal.pa-wn-shell button.pa-wn-refresh svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* بنر اطلاع‌رسانی نسخه جدیدتر */
+body .modal.pa-wn-shell .pa-wn-update-banner {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 22px;
+  border: 0;
+  border-bottom: 1px solid hsla(145, 65%, 42%, .25);
+  border-radius: 0;
+  background: hsla(145, 65%, 42%, .11);
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+}
+
+body .modal.pa-wn-shell .pa-wn-update-link {
+  color: var(--interactive-accent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+body .modal.pa-wn-shell .pa-wn-update-link:hover {
+  text-decoration: underline;
+}
+
+/* تب‌های انتخاب نسخه */
+body .modal.pa-wn-shell .pa-wn-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+body .modal.pa-wn-shell button.pa-wn-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  background: var(--background-primary);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+body .modal.pa-wn-shell button.pa-wn-tab:hover {
+  border-color: var(--interactive-accent);
+  color: var(--text-normal);
+}
+
+body .modal.pa-wn-shell button.pa-wn-tab.is-active {
+  border-color: var(--interactive-accent);
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  box-shadow: none;
+}
+
+body .modal.pa-wn-shell .pa-wn-tab-ver {
+  font-family: var(--font-monospace);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+body .modal.pa-wn-shell .pa-wn-tab-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.4;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+}
+
+body .modal.pa-wn-shell button.pa-wn-tab.is-active .pa-wn-tab-badge {
+  background: rgba(255, 255, 255, .22);
+  color: var(--text-on-accent);
+}
+
+body .modal.pa-wn-shell button.pa-wn-tab:not(.is-active) .pa-wn-tab-badge.is-current {
+  background: hsla(145, 65%, 42%, .14);
+  color: var(--text-success);
+}
+
+/* بدنهٔ اسکرول‌شونده */
+body .modal.pa-wn-shell .pa-wn-body {
+  flex: 1 1 auto;
+  min-height: 140px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+body .modal.pa-wn-shell .pa-wn-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 180px;
+  padding: 24px 14px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+body .modal.pa-wn-shell .pa-wn-state.is-error {
+  color: var(--text-error);
+}
+
+body .modal.pa-wn-shell button.pa-wn-retry {
+  margin-top: 4px;
+  padding: 5px 14px;
+  min-height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: var(--font-ui-smaller);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body .modal.pa-wn-shell button.pa-wn-retry:hover {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+/* نوار اطلاعات نسخه انتخاب‌شده */
+body .modal.pa-wn-shell .pa-wn-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+body .modal.pa-wn-shell .pa-wn-meta-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body .modal.pa-wn-shell .pa-wn-meta-version {
+  color: var(--text-normal);
+  font-family: var(--font-monospace);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+body .modal.pa-wn-shell .pa-wn-meta-date {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+body .modal.pa-wn-shell .pa-wn-status {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+body .modal.pa-wn-shell .pa-wn-status.is-latest {
+  color: var(--interactive-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+}
+
+body .modal.pa-wn-shell .pa-wn-status.is-installed {
+  color: var(--text-success);
+  background: hsla(145, 65%, 42%, .15);
+}
+
+/* کارت‌های دسته‌بندی تغییرات (تک‌ستونه با ارتفاع طبیعی) */
+body .modal.pa-wn-shell .pa-wn-sections {
+  display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 12px;
   width: 100%;
 }
-.modal.pa-wn-shell .pa-wn-body .pa-wn-section {
-  display: block;
-  flex: 0 0 auto;
-  align-self: stretch;
+
+body .modal.pa-wn-shell .pa-wn-section {
   width: 100%;
-  height: auto;
-  min-height: 0;
   box-sizing: border-box;
   padding: 14px 16px;
   border: 1px solid var(--background-modifier-border);
   border-radius: 12px;
   background: var(--background-secondary);
 }
-.modal.pa-wn-shell .pa-wn-section-head {
+
+body .modal.pa-wn-shell .pa-wn-section-head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -3721,79 +3765,194 @@ button.pa-wn-tab{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;he
   padding-bottom: 8px;
   border-bottom: 1px solid var(--background-modifier-border);
 }
-.modal.pa-wn-shell .pa-wn-items {
+
+body .modal.pa-wn-shell .pa-wn-section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+  color: var(--interactive-accent);
+}
+
+body .modal.pa-wn-shell .pa-wn-section.is-perf .pa-wn-section-icon {
+  background: hsla(38, 92%, 50%, .15);
+  color: #d97706;
+}
+
+body .modal.pa-wn-shell .pa-wn-section.is-fix .pa-wn-section-icon {
+  background: hsla(145, 65%, 42%, .15);
+  color: var(--text-success);
+}
+
+body .modal.pa-wn-shell .pa-wn-section-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+body .modal.pa-wn-shell .pa-wn-section-title {
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  font-weight: 650;
+}
+
+body .modal.pa-wn-shell .pa-wn-items {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.modal.pa-wn-shell .pa-wn-item {
+
+body .modal.pa-wn-shell .pa-wn-item {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   min-width: 0;
 }
-.modal.pa-wn-shell .pa-wn-item-text {
+
+body .modal.pa-wn-shell .pa-wn-item-bullet {
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--interactive-accent);
+  opacity: .8;
+}
+
+body .modal.pa-wn-shell .pa-wn-section.is-perf .pa-wn-item-bullet {
+  background: #d97706;
+}
+
+body .modal.pa-wn-shell .pa-wn-section.is-fix .pa-wn-item-bullet {
+  background: var(--text-success);
+}
+
+body .modal.pa-wn-shell .pa-wn-item-text {
   flex: 1 1 auto;
   min-width: 0;
-  line-height: 1.5;
+  line-height: 1.55;
 }
-.modal.pa-wn-shell .pa-wn-item-title {
+
+body .modal.pa-wn-shell .pa-wn-item-title {
   display: block;
   margin-bottom: 2px;
+  color: var(--text-normal);
   font-size: var(--font-ui-small);
-  font-weight: var(--font-semibold);
+  font-weight: 600;
 }
-.modal.pa-wn-shell .pa-wn-item-desc {
+
+body .modal.pa-wn-shell .pa-wn-item-desc {
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
   line-height: 1.75;
   overflow-wrap: anywhere;
 }
-@media (max-width: 520px) {
-  .modal.pa-wn-shell {
-    width: 95vw;
-    max-width: 95vw;
-    max-height: 88vh;
-  }
-  .modal.pa-wn-shell .modal-content.pa-whats-new {
-    max-height: 88vh;
-  }
-  .modal.pa-wn-shell .pa-wn-header,
-  .modal.pa-wn-shell .pa-wn-tabs,
-  .modal.pa-wn-shell .pa-wn-body,
-  .modal.pa-wn-shell .pa-wn-footer {
-    padding-inline: 14px;
-  }
+
+body .modal.pa-wn-shell .pa-wn-inline-code {
+  padding: 1px 5px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-family: var(--font-monospace);
+  font-size: .9em;
 }
 
-/* Final size override: match Avak's actual 660px / 86vh modal dimensions.
-   This selector intentionally outranks the older 720px/760px modal rules above. */
-body .modal.pa-whats-new-modal.pa-wn-shell {
-  width: min(92vw, 660px);
-  max-width: 660px;
-  height: auto;
-  max-height: 86vh;
-  padding: 0;
-  overflow: hidden;
+body .modal.pa-wn-shell .pa-wn-markdown {
+  line-height: 1.75;
+  font-size: var(--font-ui-small);
 }
-body .modal.pa-whats-new-modal.pa-wn-shell .modal-content.pa-whats-new {
+
+/* فوتر مودال تغییرات */
+body .modal.pa-wn-shell .pa-wn-footer {
+  flex: 0 0 auto;
   display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 0;
-  min-height: 0;
-  max-height: 86vh;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   margin: 0;
-  padding: 0;
-  overflow: hidden;
+  padding: 12px 22px;
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
 }
-@media (max-width: 520px) {
-  body .modal.pa-whats-new-modal.pa-wn-shell {
+
+body .modal.pa-wn-shell .pa-wn-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+body .modal.pa-wn-shell .pa-wn-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  text-decoration: none;
+}
+
+body .modal.pa-wn-shell .pa-wn-footer-link:hover {
+  color: var(--interactive-accent);
+}
+
+body .modal.pa-wn-shell .pa-wn-link-icon {
+  display: inline-flex;
+}
+
+body .modal.pa-wn-shell .pa-wn-link-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+body .modal.pa-wn-shell button.pa-wn-close-btn {
+  min-height: 34px;
+  min-width: 100px;
+  padding: 0 18px;
+  border-radius: 10px;
+}
+
+/* ریسپانسیو موبایل برای مودال تغییرات */
+@media (max-width: 560px) {
+  body .modal.pa-plugin-modal.pa-whats-new-modal.pa-wn-shell {
     width: 95vw;
     max-width: 95vw;
     max-height: 88vh;
   }
-  body .modal.pa-whats-new-modal.pa-wn-shell .modal-content.pa-whats-new {
+
+  body .modal.pa-wn-shell .modal-content.pa-whats-new.pa-wn-container {
     max-height: 88vh;
+  }
+
+  body .modal.pa-wn-shell .pa-wn-header,
+  body .modal.pa-wn-shell .pa-wn-update-banner,
+  body .modal.pa-wn-shell .pa-wn-tabs,
+  body .modal.pa-wn-shell .pa-wn-body,
+  body .modal.pa-wn-shell .pa-wn-footer {
+    padding-inline: 14px;
+  }
+
+  body .modal.pa-wn-shell .pa-wn-logo {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  body .modal.pa-wn-shell .pa-wn-title {
+    font-size: .95rem;
+  }
+
+  body .modal.pa-wn-shell .pa-wn-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  body .modal.pa-wn-shell button.pa-wn-close-btn {
+    width: 100%;
   }
 }
