@@ -3666,3 +3666,102 @@ button.pa-wn-tab{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;he
 .pa-wn-item-text{flex:1 1 auto;min-width:0;line-height:1.5}.pa-wn-item-title{display:block;margin-bottom:2px;color:var(--text-normal);font-size:var(--font-ui-small);font-weight:var(--font-semibold)}.pa-wn-item-desc{color:var(--text-muted);font-size:var(--font-ui-smaller);line-height:1.75;overflow-wrap:anywhere}.pa-wn-inline-code{padding:1px 5px;border:1px solid var(--background-modifier-border);border-radius:4px;background:var(--background-primary);color:var(--text-normal);font-family:var(--font-monospace);font-size:.9em}
 .pa-wn-footer{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 22px;border-top:1px solid var(--background-modifier-border);background:var(--background-secondary)}.pa-wn-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.pa-wn-footer-link{display:inline-flex;align-items:center;gap:5px;color:var(--text-muted);font-size:var(--font-ui-smaller);text-decoration:none}.pa-wn-footer-link:hover{color:var(--interactive-accent);text-decoration:none}.pa-wn-link-icon{display:inline-flex}.pa-wn-link-icon svg{width:13px;height:13px}.pa-wn-close-btn{min-height:32px;padding:0 18px}
 @media(max-width:520px){.modal.pa-wn-shell{width:95vw;max-width:95vw;max-height:88vh}.modal.pa-wn-shell .modal-content.pa-whats-new{max-height:88vh}.pa-wn-header,.pa-wn-tabs,.pa-wn-body,.pa-wn-footer{padding-inline:14px}.pa-wn-header{gap:8px}.pa-wn-logo{width:36px;height:36px;flex-basis:36px}.pa-wn-title{font-size:.94rem}.pa-wn-footer{align-items:flex-start}}
+
+/* What's New — natural-height stacked sections (same flow as Avak) */
+.modal.pa-wn-shell {
+  width: min(92vw, 660px);
+  max-width: 660px;
+  max-height: 86vh;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.modal.pa-wn-shell .modal-content.pa-whats-new {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  max-height: 86vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.modal.pa-wn-shell .modal-close-button { display: none; }
+
+/* Never use a two-column grid here: each section keeps its own content height. */
+.modal.pa-wn-shell .pa-wn-body .pa-wn-sections {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+}
+.modal.pa-wn-shell .pa-wn-body .pa-wn-section {
+  display: block;
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  background: var(--background-secondary);
+}
+.modal.pa-wn-shell .pa-wn-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.modal.pa-wn-shell .pa-wn-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modal.pa-wn-shell .pa-wn-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.modal.pa-wn-shell .pa-wn-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.5;
+}
+.modal.pa-wn-shell .pa-wn-item-title {
+  display: block;
+  margin-bottom: 2px;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+}
+.modal.pa-wn-shell .pa-wn-item-desc {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 520px) {
+  .modal.pa-wn-shell {
+    width: 95vw;
+    max-width: 95vw;
+    max-height: 88vh;
+  }
+  .modal.pa-wn-shell .modal-content.pa-whats-new {
+    max-height: 88vh;
+  }
+  .modal.pa-wn-shell .pa-wn-header,
+  .modal.pa-wn-shell .pa-wn-tabs,
+  .modal.pa-wn-shell .pa-wn-body,
+  .modal.pa-wn-shell .pa-wn-footer {
+    padding-inline: 14px;
+  }
+}
