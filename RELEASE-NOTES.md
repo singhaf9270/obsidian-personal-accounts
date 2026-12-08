@@ -13,3 +13,4 @@
 Validation: `node --check main.js`, manifest metadata, and the release version registry are checked by the repository workflow.
 
 No data migration is required.
+
