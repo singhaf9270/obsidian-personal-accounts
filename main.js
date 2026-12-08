@@ -9,7 +9,9 @@ const {
 	TFile,
 	TFolder,
 	normalizePath,
-	setIcon
+	setIcon,
+	requestUrl,
+	MarkdownRenderer
 } = require("obsidian");
 const VIEW_TYPE_PERSONAL_ACCOUNTS = "personal-accounts-view";
 const DATA_VERSION = 5;
@@ -811,7 +813,24 @@ Object.assign(STRINGS.fa, {
 	defaultAccSaved: "به‌عنوان حساب اصلی تنظیم شد",
 	thDefault: "پیش‌فرض",
 	setExportAccountsCSV: "خروجی CSV حساب‌ها و مانده‌ها (اکسل)",
-	setExportAccountsCSVDesc: "جدول همهٔ حساب‌ها و کیف‌پول‌ها همراه با موجودی اولیه و موجودی فعلی."
+	setExportAccountsCSVDesc: "جدول همهٔ حساب‌ها و کیف‌پول‌ها همراه با موجودی اولیه و موجودی فعلی.",
+	fFrequency: "دورهٔ تکرار",
+	freqDaily: "روزانه",
+	freqWeekly: "هفتگی",
+	freqMonthly: "ماهانه",
+	freqYearly: "سالانه",
+	fDayOfWeek: "روز هفته",
+	fMonthOfYear: "ماه سال",
+	thFreq: "دوره",
+	recordNowPeriod: "ثبت این دوره",
+	recordedThisPeriod: "این دوره ثبت شد",
+	rangeAll: "همهٔ زمان‌ها",
+	rangeWeek: "این هفته",
+	rangeMonth: "این ماه",
+	rangeCustom: "بازهٔ دلخواه",
+	rangeFrom: "از تاریخ",
+	rangeTo: "تا تاریخ",
+	applyRange: "اعمال",
 });
 
 Object.assign(STRINGS.en, {
@@ -930,7 +949,24 @@ Object.assign(STRINGS.en, {
 	defaultAccSaved: "Set as default account",
 	thDefault: "Default",
 	setExportAccountsCSV: "Export Accounts & Balances CSV (Excel)",
-	setExportAccountsCSVDesc: "Spreadsheet of all accounts and wallets with initial and current balances."
+	setExportAccountsCSVDesc: "Spreadsheet of all accounts and wallets with initial and current balances.",
+	fFrequency: "Frequency",
+	freqDaily: "Daily",
+	freqWeekly: "Weekly",
+	freqMonthly: "Monthly",
+	freqYearly: "Yearly",
+	fDayOfWeek: "Day of week",
+	fMonthOfYear: "Month",
+	thFreq: "Frequency",
+	recordNowPeriod: "Record now",
+	recordedThisPeriod: "Recorded",
+	rangeAll: "All time",
+	rangeWeek: "This week",
+	rangeMonth: "This month",
+	rangeCustom: "Custom range",
+	rangeFrom: "From",
+	rangeTo: "To",
+	applyRange: "Apply",
 });
 
 function typeLabel(type) {
@@ -1443,7 +1479,107 @@ function monthKeyForISO(iso, calendar) {
 function currentMonthKey(calendar) {
 	return monthKeyForISO(todayISO(), calendar)
 }
+function getDateRangeBounds(range, customFrom, customTo, calendar) {
+	if (!range || range === "all") return { from: null, to: null };
+	const today = todayISO();
+	if (range === "week") {
+		const d = new Date();
+		const weekStart = calendar === "jalali" || CURRENT.locale === "fa" ? 6 : 0;
+		const diff = (d.getDay() - weekStart + 7) % 7;
+		const start = new Date(d);
+		start.setDate(d.getDate() - diff);
+		const end = new Date(start);
+		end.setDate(start.getDate() + 6);
+		return { from: toISO(start), to: toISO(end) };
+	}
+	if (range === "month") {
+		if (calendar === "jalali") {
+			const j = Cal.isoToJ(today);
+			if (j) {
+				const len = Cal.monthLen(j.jy, j.jm);
+				return { from: Cal.jToISO(j.jy, j.jm, 1), to: Cal.jToISO(j.jy, j.jm, len) };
+			}
+		}
+		const now = new Date();
+		const y = now.getFullYear(), m = now.getMonth() + 1;
+		const lastDay = new Date(y, m, 0).getDate();
+		return { from: `${y}-${pad2(m)}-01`, to: `${y}-${pad2(m)}-${pad2(lastDay)}` };
+	}
+	if (range === "custom") {
+		return { from: customFrom || null, to: customTo || null };
+	}
+	return { from: null, to: null };
+}
 
+function inDateRange(iso, bounds) {
+	if (!iso || !bounds) return true;
+	if (bounds.from && iso < bounds.from) return false;
+	if (bounds.to && iso > bounds.to) return false;
+	return true;
+}
+const RECURRING_FREQS = ["daily", "weekly", "monthly", "yearly"];
+
+function freqLabel(freq) {
+	const map = { daily: "freqDaily", weekly: "freqWeekly", monthly: "freqMonthly", yearly: "freqYearly" };
+	return t(map[freq] || "freqMonthly");
+}
+
+function labelToFreq(label) {
+	const s = String(label || "").trim().toLowerCase();
+	const map = {
+		daily: "daily", "روزانه": "daily",
+		weekly: "weekly", "هفتگی": "weekly",
+		monthly: "monthly", "ماهانه": "monthly",
+		yearly: "yearly", "سالانه": "yearly"
+	};
+	return map[s] || "monthly";
+}
+
+function recurringPeriodKey(freq, calendar) {
+	const iso = todayISO();
+	if (freq === "daily") return iso;
+	if (freq === "weekly") {
+		const d = new Date();
+		const weekStart = calendar === "jalali" || CURRENT.locale === "fa" ? 6 : 0;
+		const diff = (d.getDay() - weekStart + 7) % 7;
+		d.setDate(d.getDate() - diff);
+		return "W-" + toISO(d);
+	}
+	if (freq === "yearly") {
+		if (calendar === "jalali") {
+			const j = Cal.isoToJ(iso);
+			return j ? String(j.jy) : iso.slice(0, 4);
+		}
+		return iso.slice(0, 4);
+	}
+	return currentMonthKey(calendar);
+}
+
+function isRecurringDueToday(r, calendar) {
+	const freq = RECURRING_FREQS.includes(r.frequency) ? r.frequency : "monthly";
+	if (r.lastRunMonth === recurringPeriodKey(freq, calendar)) return false;
+	const now = new Date();
+	if (freq === "daily") return true;
+	if (freq === "weekly") return now.getDay() === (Number(r.dayOfWeek) || 0);
+	const j = calendar === "jalali" ? Cal.isoToJ(todayISO()) : null;
+	const curDay = j ? j.jd : now.getDate();
+	const curMonth = j ? j.jm : (now.getMonth() + 1);
+	if (freq === "monthly") return curDay === (Number(r.dayOfMonth) || 1);
+	if (freq === "yearly") return curMonth === (Number(r.monthOfYear) || 1) && curDay === (Number(r.dayOfMonth) || 1);
+	return false;
+}
+
+function recurringScheduleLabel(r, calendar) {
+	const fa = CURRENT.locale === "fa";
+	const freq = RECURRING_FREQS.includes(r.frequency) ? r.frequency : "monthly";
+	if (freq === "daily") return freqLabel("daily");
+	if (freq === "weekly") return freqLabel("weekly") + " · " + Cal.weekdayName(Number(r.dayOfWeek) || 0);
+	if (freq === "yearly") {
+		const mName = calendar === "jalali" ? Cal.monthName(Number(r.monthOfYear) || 1) : gregMonthName(Number(r.monthOfYear) || 1);
+		return freqLabel("yearly") + " · " + localizeDigits(String(r.dayOfMonth || 1), fa) + " " + mName;
+	}
+	return freqLabel("monthly") + " · " + (fa ? "روز " : "Day ") + localizeDigits(String(r.dayOfMonth || 1), fa);
+}
 function formatMonthKey(mKey, calendar) {
 	if (!mKey || mKey === "unknown") return "—";
 	const m = /^(\d{4})-(\d{2})$/.exec(mKey);
@@ -3398,7 +3534,7 @@ class AccountsStore {
 		const r = this.data.recurring.find(x => x.id === id);
 		if (!r) return null;
 		const today = todayISO();
-		const mKey = currentMonthKey(this.calendar);
+		const mKey = recurringPeriodKey(r.frequency || "monthly", this.calendar);
 		const tx = addTransaction(this.data, {
 			type: r.type,
 			amount: r.amount,
@@ -3556,7 +3692,17 @@ class PASettingTab extends PluginSettingTab {
 			fn();
 			await this.plugin.saveSettings()
 		};
+const fa = s.locale === "fa";
+		const topBar = containerEl.createDiv("pa-settings-topbar");
+		const verInfo = topBar.createDiv("pa-settings-ver");
+		verInfo.createSpan({ cls: "pa-settings-appname", text: t("appTitle") });
+		verInfo.createSpan({ cls: "pa-ver-pill", text: "v" + this.plugin.manifest.version });
 
+		const chBtn = topBar.createEl("button", { cls: "pa-btn small pa-changelog-btn" });
+		chBtn.type = "button";
+		setIcon(chBtn.createSpan("pa-btn-icon"), "sparkles");
+		chBtn.createSpan({ text: fa ? "تغییرات نسخه" : "Changelog" });
+		chBtn.onclick = () => this.plugin.openWhatsNew();
 		containerEl.createEl("h3", { text: t("setModules") });
 		new Setting(containerEl).setName(t("setEnableDebts")).setDesc(t("setEnableDebtsDesc")).addToggle(tg => {
 			tg.setValue(!!s.enableDebts).onChange(async v => {
@@ -4000,7 +4146,7 @@ const gregorianAdapter = {
 	}
 };
 
-function createDatePicker(calendar, fa) {
+function createDatePicker(calendar, fa, opts = {}) {
 	const A = calendar === "jalali" ? jalaliAdapter : gregorianAdapter;
 	const weekStart = calendar === "jalali" || fa ? 6 : 0;
 	const root = el("div", "pa-datefield");
@@ -4008,8 +4154,14 @@ function createDatePicker(calendar, fa) {
 	btn.type = "button";
 	const icon = el("span", "pa-date-icon");
 	setIcon(icon, "calendar");
-	const label = el("span", "pa-date-label");
-	btn.append(icon, label);
+const label = el("span", "pa-date-label");
+	if (opts.compact) {
+		btn.addClass("pa-date-btn-compact");
+		btn.title = t("pickDate");
+		btn.append(icon);
+	} else {
+		btn.append(icon, label);
+	}
 	const input = el("input", "pa-date-input");
 	input.type = "text";
 	input.dir = "ltr";
@@ -4749,12 +4901,40 @@ class RecurringModal extends Modal {
 		field(form, t("fAmount"), amt);
 		attachAmountInput(amt, () => CURRENT.locale === "fa").refresh();
 
+		const freqSel = document.createElement("select");
+		for (const fr of RECURRING_FREQS) freqSel.appendChild(new Option(freqLabel(fr), fr));
+		freqSel.value = r && RECURRING_FREQS.includes(r.frequency) ? r.frequency : "monthly";
+		field(form, t("fFrequency"), freqSel);
+
+		const dowSel = document.createElement("select");
+		const weekOrder = s.calendar === "jalali" || CURRENT.locale === "fa" ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+		for (const wd of weekOrder) dowSel.appendChild(new Option(Cal.weekdayName(wd), String(wd)));
+		dowSel.value = r && r.dayOfWeek != null ? String(r.dayOfWeek) : String(weekOrder[0]);
+		const dowField = field(form, t("fDayOfWeek"), dowSel);
+
+		const monthSel = document.createElement("select");
+		for (let m = 1; m <= 12; m++) {
+			const mName = s.calendar === "jalali" ? Cal.monthName(m) : gregMonthName(m);
+			monthSel.appendChild(new Option(mName, String(m)));
+		}
+		monthSel.value = r && r.monthOfYear != null ? String(r.monthOfYear) : "1";
+		const monthField = field(form, t("fMonthOfYear"), monthSel);
+
 		const dayInput = inputText("1");
 		dayInput.type = "number";
 		dayInput.min = "1";
 		dayInput.max = "31";
 		dayInput.value = r ? String(r.dayOfMonth) : "1";
-		field(form, t("fDayOfMonth"), dayInput);
+		const dayField = field(form, t("fDayOfMonth"), dayInput);
+
+		const syncFreqFields = () => {
+			const fr = freqSel.value;
+			dowField.toggleClass("pa-hidden", fr !== "weekly");
+			monthField.toggleClass("pa-hidden", fr !== "yearly");
+			dayField.toggleClass("pa-hidden", fr !== "monthly" && fr !== "yearly");
+		};
+		freqSel.onchange = syncFreqFields;
+		syncFreqFields();
 
 		const accSel = document.createElement("select");
 		accSel.appendChild(new Option(t("noAccount"), ""));
@@ -4795,6 +4975,9 @@ class RecurringModal extends Modal {
 				name: n,
 				type: typeSel.value,
 				amount: v,
+				frequency: freqSel.value,
+				dayOfWeek: parseInt(dowSel.value, 10) || 0,
+				monthOfYear: parseInt(monthSel.value, 10) || 1,
 				dayOfMonth: d,
 				accountId: accSel.value || undefined,
 				category: catSel.value || undefined,
@@ -6597,7 +6780,13 @@ class AccountsView extends ItemView {
 			sort: "newest",
 			analyticsTab: "overview",
 			categoryFilter: "",
-			accountFilter: ""
+			accountFilter: "",
+			dateRange: "all",
+			dateFrom: "",
+			dateTo: "",
+			dashRange: "month",
+			dashFrom: "",
+			dashTo: ""
 		};
 		this.unsub = null
 	}
@@ -6734,8 +6923,14 @@ class AccountsView extends ItemView {
 		if (st && st.status === "settled") {
 			sub.appendChild(el("span", "pa-chip settled", t("settled")))
 		}
-		const positive = tx.type === "income" || tx.type === "receivable" || tx.type === "payment_made";
-		const neutral = tx.type === "transfer";
+		if (st && st.status === "settled") {
+			sub.appendChild(el("span", "pa-chip settled", t("settled")))
+		}
+		const financeMode = !!this.plugin.settings.enableFinance;
+		const positive = financeMode
+			? (tx.type === "income" || tx.type === "debt" || tx.type === "payment_received")
+			: (tx.type === "receivable" || tx.type === "payment_made");
+			const neutral = tx.type === "transfer";
 		const amt = row.createDiv("pa-row-amt pa-money " + (neutral ? "dim" : positive ? "pos" : "neg"));
 		amt.setText((neutral ? "⇄ " : positive ? "+" : "−") + fmt.amount(tx.amount, false));
 		attachTooltip(amt, fmt.amount(tx.amount), fmt.date(tx.date));
@@ -6837,40 +7032,102 @@ class AccountsView extends ItemView {
 		const tDate = calDateFromISO(tIso, cfg.calendar);
 		const evs = tDate ? Cal.eventsOf(tDate) : [];
 		body.createDiv("pa-todayline").setText(fmt.date(tIso) + (tWd === null ? "" : " · " + Cal.weekdayName(tWd)) + (evs.length ? "  •  " + evs.slice(0, 2).join(" • ") : ""));
+// نوار انتخاب بازهٔ زمانی داشبورد
+		const rangeBar = body.createDiv("pa-range-bar");
+		const rangeOpts = [
+			["week", t("rangeWeek")],
+			["month", t("rangeMonth")],
+			["all", t("rangeAll")],
+			["custom", t("rangeCustom")]
+		];
+		for (const [val, lbl] of rangeOpts) {
+			const b = el("button", "pa-btn small" + (this.nav.dashRange === val ? " primary" : ""), lbl);
+			b.onclick = () => this.navigate({ dashRange: val });
+			rangeBar.appendChild(b);
+		}
+		if (this.nav.dashRange === "custom") {
+			const cRow = body.createDiv("pa-range-custom");
+			const fromCtl = createDatePicker(cfg.calendar, fa);
+			const toCtl = createDatePicker(cfg.calendar, fa);
+			fromCtl.set(this.nav.dashFrom || "");
+			toCtl.set(this.nav.dashTo || "");
+			const applyBtn = el("button", "pa-btn small primary", t("applyRange"));
+			applyBtn.onclick = () => {
+				if (!fromCtl.validate() || !toCtl.validate()) return;
+				const from = fromCtl.get(), to = toCtl.get();
+				if (!from || !to) { new Notice(fa ? "هر دو تاریخ شروع و پایان را انتخاب کنید." : "Choose both a start and end date."); return; }
+				if (from > to) { new Notice(fa ? "تاریخ شروع باید قبل از تاریخ پایان باشد." : "Start date must be before end date."); return; }
+				this.navigate({ dashFrom: from, dashTo: to });
+			};
+			cRow.append(el("span", "pa-muted", t("rangeFrom")), fromCtl.el, el("span", "pa-muted", t("rangeTo")), toCtl.el, applyBtn);
+		}
+
+		// محاسبهٔ آمار مالی و طلب/بدهی بر اساس بازهٔ انتخاب‌شده
+		const dashBounds = getDateRangeBounds(this.nav.dashRange, this.nav.dashFrom, this.nav.dashTo, cfg.calendar);
+		let rIncome = 0, rExpense = 0, rTxCount = 0;
+		let rRec = 0, rDebt = 0, rGot = 0, rPaid = 0;
+		for (const tx of store.data.transactions || []) {
+			if (!inDateRange(tx.date, dashBounds)) continue;
+			if (isFinanceType(tx.type)) {
+				rTxCount++;
+				if (tx.type === "income") rIncome += tx.amount;
+				else if (tx.type === "expense") rExpense += tx.amount;
+			} else if (isDebtType(tx.type)) {
+				if (tx.type === "receivable") rRec += tx.amount;
+				else if (tx.type === "debt") rDebt += tx.amount;
+				else if (tx.type === "payment_received") rGot += tx.amount;
+				else if (tx.type === "payment_made") rPaid += tx.amount;
+			}
+		}
+		const rNet = rIncome - rExpense;
+		const rSavings = rIncome > 0 ? Math.max(-100, Math.min(100, (rIncome - rExpense) / rIncome * 100)) : 0;
+
+		let rangeDays = 1;
+		if (this.nav.dashRange === "week") rangeDays = 7;
+		else if (dashBounds.from && dashBounds.to) rangeDays = Math.max(1, diffDays(dashBounds.from, dashBounds.to) + 1);
+		else if (dashBounds.from) rangeDays = Math.max(1, diffDays(dashBounds.from, tIso) + 1);
+		else {
+			const dates = (store.data.transactions || []).filter(tx => isFinanceType(tx.type)).map(tx => tx.date).sort();
+			rangeDays = dates.length ? Math.max(1, diffDays(dates[0], tIso) + 1) : 1;
+		}
+		const rDailyAvg = rExpense / rangeDays;
+
+		const dispRec = this.nav.dashRange === "all" ? s.totalReceivables : Math.max(0, rRec - rGot);
+		const dispDebt = this.nav.dashRange === "all" ? s.totalDebts : Math.max(0, rDebt - rPaid);
+		const dispDebtNet = dispRec - dispDebt;
 
 		if (cfg.enableFinance && cfg.enableDebts) {
 			const primary = body.createDiv("pa-stats-primary");
 			this.stat(primary, t("statNetWorth"), fmt.amount(s.netWorth), "accent-net");
 			this.stat(primary, t("statTotalBalance"), fmt.amount(f.totalBalance), "accent-rec");
-			this.stat(primary, t("statNet"), fmt.amount(s.net), s.net >= 0 ? "accent-rec" : "accent-debt", "tipStatNet");
+			this.stat(primary, t("statNet"), fmt.amount(dispDebtNet), dispDebtNet >= 0 ? "accent-rec" : "accent-debt", "tipStatNet");
 			const finRow = body.createDiv("pa-stats-primary");
-			this.stat(finRow, t("statMonthIncome"), fmt.amount(f.monthIncome), "accent-rec");
-			this.stat(finRow, t("statMonthExpense"), fmt.amount(f.monthExpense), "accent-debt");
-			this.stat(finRow, t("statSavingsRate"), localizeDigits(f.savingsRate.toFixed(0) + "%", fa), f.savingsRate >= 20 ? "accent-rec" : "accent-net");
+			this.stat(finRow, t("statMonthIncome"), fmt.amount(rIncome), "accent-rec");
+			this.stat(finRow, t("statMonthExpense"), fmt.amount(rExpense), "accent-debt");
+			this.stat(finRow, t("statSavingsRate"), localizeDigits(rSavings.toFixed(0) + "%", fa), rSavings >= 20 ? "accent-rec" : "accent-net");
 		} else if (cfg.enableFinance) {
 			const primary = body.createDiv("pa-stats-primary");
 			this.stat(primary, t("statTotalBalance"), fmt.amount(f.totalBalance), "accent-net");
-			this.stat(primary, t("statMonthIncome"), fmt.amount(f.monthIncome), "accent-rec");
-			this.stat(primary, t("statMonthExpense"), fmt.amount(f.monthExpense), "accent-debt");
+			this.stat(primary, t("statMonthIncome"), fmt.amount(rIncome), "accent-rec");
+			this.stat(primary, t("statMonthExpense"), fmt.amount(rExpense), "accent-debt");
 			const secondary = body.createDiv("pa-stats-secondary");
-			this.stat(secondary, t("statMonthNet"), fmt.amount(f.monthNet, false), f.monthNet < 0 ? "danger" : null, null, null, "scale");
-			this.stat(secondary, t("statSavingsRate"), localizeDigits(f.savingsRate.toFixed(0) + "%", fa), null, null, null, "piggy-bank");
-			this.stat(secondary, t("statDailyAvg"), fmt.amount(Math.round(f.dailyAvgExpense), false), null, null, null, "flame");
+			this.stat(secondary, t("statMonthNet"), fmt.amount(rNet, false), rNet < 0 ? "danger" : null, null, null, "scale");
+			this.stat(secondary, t("statSavingsRate"), localizeDigits(rSavings.toFixed(0) + "%", fa), null, null, null, "piggy-bank");
+			this.stat(secondary, t("statDailyAvg"), fmt.amount(Math.round(rDailyAvg), false), null, null, null, "flame");
 			this.stat(secondary, t("statAccountsCount"), faNum(f.accountsCount), null, null, null, "credit-card");
-			this.stat(secondary, t("statMonthTxCount"), faNum(f.monthTxCount), null, null, null, "list")
+			this.stat(secondary, t("statMonthTxCount"), faNum(rTxCount), null, null, null, "list");
 		} else {
 			const primary = body.createDiv("pa-stats-primary");
-			this.stat(primary, t("statTotalRec"), fmt.amount(s.totalReceivables), "accent-rec", "tipStatRec");
-			this.stat(primary, t("statTotalDebt"), fmt.amount(s.totalDebts), "accent-debt", "tipStatDebt");
-			this.stat(primary, t("statNet"), fmt.amount(s.net), "accent-net", "tipStatNet");
+			this.stat(primary, t("statTotalRec"), fmt.amount(dispRec), "accent-rec", "tipStatRec");
+			this.stat(primary, t("statTotalDebt"), fmt.amount(dispDebt), "accent-debt", "tipStatDebt");
+			this.stat(primary, t("statNet"), fmt.amount(dispDebtNet), "accent-net", "tipStatNet");
 			const secondary = body.createDiv("pa-stats-secondary");
 			this.stat(secondary, t("statPeople"), faNum(s.peopleCount), null, "tipStatPeople", null, "users");
 			this.stat(secondary, t("statUnsettled"), faNum(s.unpaidCount), null, "tipStatUnsettled", null, "circle-dot");
 			this.stat(secondary, t("statSettled"), faNum(s.settledCount), null, "tipStatSettled", null, "check-circle-2");
 			this.stat(secondary, t("statOverdue"), faNum(s.overdueCount), s.overdueCount > 0 ? "danger" : null, "tipStatOverdue", null, "alert-triangle");
-			this.stat(secondary, t("statDueSoon"), faNum(s.dueSoonCount), s.dueSoonCount > 0 ? "warn" : null, "tipStatDueSoon", null, "clock")
+			this.stat(secondary, t("statDueSoon"), faNum(s.dueSoonCount), s.dueSoonCount > 0 ? "warn" : null, "tipStatDueSoon", null, "clock");
 		}
-
 		if (cfg.enableFinance) {
 			const accCard = body.createDiv("pa-card");
 			const accTitle = accCard.createDiv("pa-card-title");
@@ -7016,13 +7273,13 @@ class AccountsView extends ItemView {
 				main.createDiv("pa-row-title").setText(r.name);
 				const sub = main.createDiv("pa-row-sub");
 				sub.appendChild(el("span", "pa-chip", typeLabel(r.type)));
-				sub.appendChild(el("span", "pa-chip", (fa ? "روز " : "Day ") + localizeDigits(String(r.dayOfMonth), fa)));
+				sub.appendChild(el("span", "pa-chip", recurringScheduleLabel(r, this.plugin.settings.calendar)));
 				if (r.category) sub.appendChild(el("span", "pa-chip", r.category));
 				if (r.accountId) sub.appendChild(el("span", "pa-chip", store.accountName(r.accountId)));
 				const amt = row.createDiv("pa-row-amt pa-money");
 				amt.setText(fmt.amount(r.amount));
-				const doneThisMonth = r.lastRunMonth === f.curMonth;
-				const runBtn = el("button", "pa-btn small" + (doneThisMonth ? "" : " primary"), doneThisMonth ? "✓ " + t("recordedThisMonth") : t("recordNow"));
+				const doneThisPeriod = r.lastRunMonth === recurringPeriodKey(r.frequency || "monthly", this.plugin.settings.calendar);
+				const runBtn = el("button", "pa-btn small" + (doneThisPeriod ? "" : " primary"), doneThisPeriod ? "✓ " + t("recordedThisPeriod") : t("recordNowPeriod"));
 				runBtn.onclick = async e => {
 					e.stopPropagation();
 					await store.runRecurring(r.id);
@@ -7185,13 +7442,15 @@ class AccountsView extends ItemView {
 	renderTransactions(body) {
 		const store = this.plugin.accounts;
 		const fmt = store.fmt;
-		const L = store.ledger;
 		const s = this.plugin.settings;
 		const bar = body.createDiv("pa-toolbar");
+
 		const search = el("input");
 		search.type = "search";
 		search.placeholder = t("searchTx");
-		search.value = this.nav.search;
+		search.value = this.nav.search || "";
+		bar.appendChild(search);
+		attachAvak(search, { mode: "replace" });
 
 		const filterSel = el("select");
 		const dynFilters = [["all", "filterAll"]];
@@ -7200,36 +7459,38 @@ class AccountsView extends ItemView {
 		for (const [v, key] of dynFilters) filterSel.appendChild(new Option(t(key), v));
 		if (!dynFilters.some(([v]) => v === this.nav.filter)) this.nav.filter = "all";
 		filterSel.value = this.nav.filter;
+		bar.appendChild(filterSel);
 
 		let accFilter = null;
 		if (s.enableFinance && store.data.accounts.length) {
 			accFilter = el("select");
 			accFilter.appendChild(new Option(t("filterAccount"), ""));
 			for (const a of store.data.accounts) accFilter.appendChild(new Option(a.name, a.id));
-			accFilter.value = this.nav.accountFilter || ""
+			accFilter.value = this.nav.accountFilter || "";
+			bar.appendChild(accFilter);
 		}
 
 		const catFilter = el("select");
 		catFilter.appendChild(new Option(t("filterCategory"), ""));
-		const allCats = new Set;
+		const allCats = new Set();
 		if (s.enableFinance) {
 			for (const c of s.expenseCategories || []) allCats.add(c);
-			for (const c of s.incomeCategories || []) allCats.add(c)
+			for (const c of s.incomeCategories || []) allCats.add(c);
 		}
-		if (s.enableDebts) {
-			for (const c of s.categories || []) allCats.add(c)
-		}
+		if (s.enableDebts) for (const c of s.categories || []) allCats.add(c);
 		for (const c of allCats) catFilter.appendChild(new Option(c, c));
 		catFilter.value = this.nav.categoryFilter || "";
+		bar.appendChild(catFilter);
 
 		const sortSel = el("select");
 		for (const [v, key] of SORTS) sortSel.appendChild(new Option(t(key), v));
-		sortSel.value = this.nav.sort;
+		sortSel.value = this.nav.sort || "newest";
+		bar.appendChild(sortSel);
 
-		bar.append(search, filterSel);
-		attachAvak(search, { mode: "replace" });
-		if (accFilter) bar.appendChild(accFilter);
-		bar.append(catFilter, sortSel);
+		const rangeSel = el("select");
+		for (const [v, key] of [["all", "rangeAll"], ["week", "rangeWeek"], ["month", "rangeMonth"], ["custom", "rangeCustom"]]) rangeSel.appendChild(new Option(t(key), v));
+		rangeSel.value = this.nav.dateRange || "all";
+		bar.appendChild(rangeSel);
 
 		if (s.savedViews.length) {
 			const vSel = el("select");
@@ -7237,78 +7498,101 @@ class AccountsView extends ItemView {
 			for (const v of s.savedViews) vSel.appendChild(new Option(v.name, v.id));
 			vSel.onchange = () => {
 				const v = s.savedViews.find(x => x.id === vSel.value);
-				if (v) { this.nav.search = v.query || ""; this.nav.filter = v.filter || "all"; this.nav.sort = v.sort || "newest"; this.render() }
+				if (v) { this.nav.search = v.query || ""; this.nav.filter = v.filter || "all"; this.nav.sort = v.sort || "newest"; this.render(); }
 			};
-			bar.appendChild(vSel)
+			bar.appendChild(vSel);
 		}
 		const saveViewBtn = el("button", "pa-btn small", "💾 " + t("saveView"));
 		saveViewBtn.onclick = () => {
 			new TextPromptModal(this.app, {
-				title: t("saveView"),
-				label: t("viewName"),
-				placeholder: t("viewName"),
-				requiredMsg: t("viewName"),
-				confirmLabel: t("save"),
+				title: t("saveView"), label: t("viewName"), placeholder: t("viewName"),
+				requiredMsg: t("viewName"), confirmLabel: t("save"),
 				onSubmit: async name => {
 					const trimmed = name.trim();
-					if (s.savedViews.some(v => v.name === trimmed)) { new Notice("⚠ " + trimmed); return }
+					if (s.savedViews.some(v => v.name === trimmed)) { new Notice("⚠ " + trimmed); return; }
 					s.savedViews.push({ id: randomId("v"), name: trimmed, query: this.nav.search, filter: this.nav.filter, sort: this.nav.sort });
 					await this.plugin.saveSettings();
 					new Notice(t("viewSaved"));
-					this.render()
+					this.render();
 				}
-			}).open()
+			}).open();
 		};
 		bar.appendChild(saveViewBtn);
 
-		const list = body.createDiv("pa-card");
+		let customRow = null;
+		let fromCtl = null;
+		let toCtl = null;
+		if (this.nav.dateRange === "custom") {
+			customRow = body.createDiv("pa-range-custom pa-transaction-range-custom");
+			fromCtl = createDatePicker(s.calendar, CURRENT.locale === "fa");
+			toCtl = createDatePicker(s.calendar, CURRENT.locale === "fa");
+			fromCtl.set(this.nav.dateFrom || "");
+			toCtl.set(this.nav.dateTo || "");
+			const apply = el("button", "pa-btn small primary", t("applyRange"));
+			customRow.append(el("span", "pa-muted", t("rangeFrom")), fromCtl.el, el("span", "pa-muted", t("rangeTo")), toCtl.el, apply);
+			apply.onclick = () => {
+				if (!fromCtl.validate() || !toCtl.validate()) return;
+				const from = fromCtl.get(), to = toCtl.get();
+				if (!from || !to) { new Notice(CURRENT.locale === "fa" ? "هر دو تاریخ شروع و پایان را انتخاب کنید." : "Choose both a start and end date."); return; }
+				if (from > to) { new Notice(CURRENT.locale === "fa" ? "تاریخ شروع باید قبل از تاریخ پایان باشد." : "Start date must be before end date."); return; }
+				this.nav.dateFrom = from;
+				this.nav.dateTo = to;
+				this.render();
+			};
+		}
+
+		const resultCard = body.createDiv("pa-card pa-transactions-list");
+		const resultHead = resultCard.createDiv("pa-card-title");
+		const resultCount = resultHead.createSpan();
+		const list = resultCard.createDiv("pa-scroll");
+
 		const renderList = () => {
-			list.empty();
-			const filters = parseQuery(this.nav.search.trim());
-			const txs = store.visibleTransactions().filter(tx => {
-				const st = L.states.get(tx.id);
-				switch (this.nav.filter) {
-					case "expense": if (tx.type !== "expense") return false; break;
-					case "income": if (tx.type !== "income") return false; break;
-					case "transfer": if (tx.type !== "transfer") return false; break;
-					case "receivables": if (!(tx.type === "receivable" || tx.type === "payment_received")) return false; break;
-					case "debts": if (!(tx.type === "debt" || tx.type === "payment_made")) return false; break;
-					case "settled": if (!st || st.status !== "settled") return false; break;
-					case "unsettled": if (!st || st.status === "settled") return false; break;
-					case "overdue": if (!st || !st.due || st.due.kind !== "overdue") return false; break;
-					case "due-soon": if (!st || !st.due || st.due.kind !== "today" && st.due.kind !== "soon") return false; break
-				}
-				if (this.nav.accountFilter && tx.accountId !== this.nav.accountFilter && tx.toAccountId !== this.nav.accountFilter) return false;
+			this.nav.search = search.value;
+			this.nav.filter = filterSel.value;
+			this.nav.sort = sortSel.value;
+			this.nav.categoryFilter = catFilter.value;
+			this.nav.accountFilter = accFilter ? accFilter.value : "";
+			const query = parseQuery(this.nav.search);
+			const bounds = getDateRangeBounds(this.nav.dateRange, this.nav.dateFrom, this.nav.dateTo, s.calendar);
+			let txs = store.visibleTransactions().filter(tx => {
+				const st = store.ledger?.states?.get(tx.id);
+				if (!inDateRange(tx.date, bounds)) return false;
+				if (!matchesQuery(tx, query, store)) return false;
 				if (this.nav.categoryFilter && tx.category !== this.nav.categoryFilter) return false;
-				return matchesQuery(tx, filters, store)
+				if (this.nav.accountFilter && tx.accountId !== this.nav.accountFilter && tx.toAccountId !== this.nav.accountFilter) return false;
+				const f = this.nav.filter;
+				if (f === "expense" || f === "income" || f === "transfer") return tx.type === f;
+				if (f === "receivables") return tx.type === "receivable" || tx.type === "payment_received";
+				if (f === "debts") return tx.type === "debt" || tx.type === "payment_made";
+				if (f === "settled") return !!st && st.status === "settled";
+				if (f === "unsettled") return !!st && st.status !== "settled";
+				if (f === "overdue") return !!st?.due && st.due.kind === "overdue";
+				if (f === "due-soon") return !!st?.due && (st.due.kind === "today" || st.due.kind === "soon");
+				return true;
 			});
-			const byDue = (a, b) => {
-				const sa = L.states.get(a.id), sb = L.states.get(b.id);
-				return (sa && sa.due ? sa.due.days : 999999) - (sb && sb.due ? sb.due.days : 999999) || b.date.localeCompare(a.date)
-			};
-			const comparators = {
-				newest: (a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt,
-				oldest: (a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt,
-				highest: (a, b) => b.amount - a.amount,
-				lowest: (a, b) => a.amount - b.amount,
-				due: byDue
-			};
-			txs.sort(comparators[this.nav.sort]);
-			if (!txs.length) list.createDiv("pa-empty").setText(t("noTxMatch"));
-			let lastDate = "";
-			for (const tx of txs) {
-				if (this.nav.sort === "newest" || this.nav.sort === "oldest") {
-					if (tx.date !== lastDate) { lastDate = tx.date; list.createDiv("pa-date-group").setText(fmt.date(tx.date)) }
-				}
-				list.appendChild(this.txRow(tx, true))
-			}
+			txs.sort((a, b) => {
+				if (this.nav.sort === "oldest") return a.date.localeCompare(b.date);
+				if (this.nav.sort === "highest") return b.amount - a.amount;
+				if (this.nav.sort === "lowest") return a.amount - b.amount;
+				if (this.nav.sort === "due") return (a.dueDate || "9999-99-99").localeCompare(b.dueDate || "9999-99-99");
+				return b.date.localeCompare(a.date);
+			});
+			list.empty();
+			resultCount.setText((CURRENT.locale === "fa" ? "تراکنش‌ها" : "Transactions") + " · " + localizeDigits(String(txs.length), CURRENT.locale === "fa"));
+			if (!txs.length) list.createDiv("pa-empty").setText(this.nav.search || this.nav.filter !== "all" || this.nav.dateRange !== "all" ? t("noTxMatch") : t("noTx"));
+			else for (const tx of txs) list.appendChild(this.txRow(tx, true));
 		};
-		search.oninput = () => { this.nav.search = search.value; renderList() };
-		filterSel.onchange = () => { this.nav.filter = filterSel.value; renderList() };
-		if (accFilter) accFilter.onchange = () => { this.nav.accountFilter = accFilter.value; renderList() };
-		catFilter.onchange = () => { this.nav.categoryFilter = catFilter.value; renderList() };
-		sortSel.onchange = () => { this.nav.sort = sortSel.value; renderList() };
-		renderList()
+
+		search.addEventListener("input", renderList);
+		filterSel.onchange = renderList;
+		if (accFilter) accFilter.onchange = renderList;
+		catFilter.onchange = renderList;
+		sortSel.onchange = renderList;
+		rangeSel.onchange = () => {
+			this.nav.dateRange = rangeSel.value;
+			this.render();
+		};
+		renderList();
 	}
 	renderAnalytics(body) {
 		const store = this.plugin.accounts;
@@ -7498,57 +7782,208 @@ class AccountsView extends ItemView {
 		}
 	}
 }
+const CHANGELOG_REPO = "singhaf9270/obsidian-personal-accounts";
+const CHANGELOG_RAW_BASE = `https://raw.githubusercontent.com/${CHANGELOG_REPO}/main`;
+const CHANGELOG_URL_FA = `${CHANGELOG_RAW_BASE}/CHANGELOG-fa.md`;
+const CHANGELOG_URL_EN = `${CHANGELOG_RAW_BASE}/CHANGELOG.md`;
+const CHANGELOG_RELEASES_URL = `https://github.com/${CHANGELOG_REPO}/releases`;
+const CHANGELOG_GUIDE_URL_EN = `https://github.com/${CHANGELOG_REPO}/blob/main/README.md`;
+const CHANGELOG_GUIDE_URL_FA = `https://github.com/${CHANGELOG_REPO}/blob/main/README.md`;
 
+function parseChangelogMarkdown(rawMd) {
+	const cleaned = String(rawMd || "").replace(/^---[\s\S]*?---\s*/, "").trim();
+	if (!cleaned) return [];
+	const entries = [];
+	let current = null;
+	for (const line of cleaned.split(/\r?\n/)) {
+		const match = line.match(/^##\s+\[?v?([0-9]+(?:\.[0-9]+)+)\]?(?:\s*[-—–|·]\s*(.+))?$/i);
+		if (match) {
+			if (current) {
+				current.body = current.lines.join("\n").trim();
+				entries.push(current);
+			}
+			current = { version: match[1].trim(), date: (match[2] || "").trim(), lines: [] };
+		} else if (current) current.lines.push(line);
+	}
+	if (current) {
+		current.body = current.lines.join("\n").trim();
+		entries.push(current);
+	}
+	if (!entries.length && cleaned) entries.push({ version: "", date: "", body: cleaned });
+	return entries;
+}
+
+function parseChangelogSections(bodyMd) {
+	const sections = [];
+	let current = null;
+	let structured = false;
+	for (const rawLine of String(bodyMd || "").split(/\r?\n/)) {
+		const line = rawLine.trim();
+		if (!line || /^---+$/.test(line)) continue;
+		const heading = line.match(/^###\s+(.+)$/);
+		if (heading) {
+			structured = true;
+			current = { title: heading[1].trim(), items: [] };
+			sections.push(current);
+			continue;
+		}
+		const bullet = line.match(/^[-*+]\s+(.+)$/);
+		if (bullet) {
+			structured = true;
+			if (!current) { current = { title: "", items: [] }; sections.push(current); }
+			const content = bullet[1].trim();
+			const split = content.match(/^\*\*(.+?)\*\*\s*[:：]?\s*(.*)$/);
+			current.items.push(split
+				? { title: split[1].replace(/[:：]+$/, "").trim(), desc: split[2].trim() }
+				: { title: "", desc: content });
+		} else if (current && current.items.length) {
+			const last = current.items[current.items.length - 1];
+			last.desc = last.desc ? `${last.desc} ${line}` : line;
+		}
+	}
+	return structured && sections.some(section => section.items.length) ? sections : null;
+}
+
+function classifyChangelogSection(title) {
+	const value = String(title || "").toLowerCase();
+	if (/جدید|امکانات|اضافه|قابلیت|added|new|feature|✨/.test(value)) return { type: "feature", icon: "sparkles" };
+	if (/سرعت|بهینه|عملکرد|بهبود|improv|performance|perf|speed|optim|⚡/.test(value)) return { type: "perf", icon: "zap" };
+	if (/اصلاح|باگ|رفع|fixed|fix|bug|🛠/.test(value)) return { type: "fix", icon: "wrench" };
+	return { type: "general", icon: "check-circle" };
+}
+
+function compareChangelogVersions(a, b) {
+	const aa = String(a || "").split(".").map(Number);
+	const bb = String(b || "").split(".").map(Number);
+	for (let i = 0; i < Math.max(aa.length, bb.length); i++) {
+		const diff = (aa[i] || 0) - (bb[i] || 0);
+		if (diff) return diff > 0 ? 1 : -1;
+	}
+	return 0;
+}
+
+async function fetchPersonalAccountsChangelog(locale, forceRefresh = false) {
+	const primary = locale === "fa" ? CHANGELOG_URL_FA : CHANGELOG_URL_EN;
+	const fallback = locale === "fa" ? CHANGELOG_URL_EN : CHANGELOG_URL_FA;
+	const suffix = forceRefresh ? `?t=${Date.now()}` : "";
+	const fetchText = async url => {
+		const response = await requestUrl({ url: url + suffix, method: "GET", throw: false });
+		if (response.status < 200 || response.status >= 300 || !response.text?.trim()) {
+			throw new Error(`Changelog request failed: HTTPfunction appendChangelogInlineText(el, value) {
+	const parts = String(value || "").split(/(\`[^\`]+\`|\*\*[^*]+\*\*)/g);
+	for (const part of parts) {
+		if (!part) continue;
+		if (part.startsWith("\`") && part.endsWith("\`") && part.length > 2) el.createEl("code", { text: part.slice(1, -1), cls: "pa-wn-inline-code", attr: { dir: "ltr" } });
+		else if (part.startsWith("**") && part.endsWith("**") && part.length > 4) el.createEl("strong", { text: part.slice(2, -2) });
+		else el.appendText(part);
+	}
+}
 class WhatsNewModal extends Modal {
 	constructor(app, plugin) {
-		super(app);
-		this.plugin = plugin
+		super(app); this.plugin = plugin; this.locale = CURRENT.locale === "fa" ? "fa" : "en"; this.fa = this.locale === "fa";
+		this.entries = []; this.selectedIndex = 0; this.loadToken = 0;
 	}
 	onOpen() {
-		const fa = CURRENT.locale === "fa";
-		const version = this.plugin.manifest.version;
-		const features = fa ? [
-			{ icon: "sliders-horizontal", title: "انتخاب حالت کاری (ماژولار)", description: "می‌توانید پلاگین را برای «فقط طلب و بدهی»، «فقط مدیریت مالی» یا «هر دو با هم» تنظیم کنید." },
-			{ icon: "folder-kanban", title: "ذخیره‌سازی ماهانه (یک فایل برای هر ماه)", description: "تراکنش‌ها به تفکیک ماه در پوشهٔ Transactions و اطلاعات پایه در Master.md ذخیره می‌شوند تا سرعت همیشه بالا بماند." },
-			{ icon: "wallet", title: "مدیریت حساب‌ها، درآمد، هزینه و انتقال وجه", description: "کیف‌پول و حساب بانکی بسازید، هزینه‌ها و درآمدهای روزانه را ثبت کنید و موجودی واقعی خود را ببینید." },
-			{ icon: "target", title: "بودجه‌بندی ماهانه و تراکنش‌های تکراری", description: "برای هر دسته سقف ماهانه تعیین کنید و تراکنش‌های ثابت ماهانه را با یک کلیک ثبت نمایید." },
-			{ icon: "bar-chart-3", title: "نمودار درآمد در برابر هزینه و دارایی خالص", description: "روند پس‌انداز، سهم دسته‌های هزینه و دارایی خالص کل را در داشبورد و تحلیل ببینید." },
-			{ icon: "mic", title: "تایپ صوتی آفلاین با Avak", description: "در صورت فعال بودن افزونهٔ Avak، آیکون میکروفون داخل کادرهای جست‌وجو، شرح، یادداشت و نام‌ها نمایش داده می‌شود." }
-		] : [
-			{ icon: "sliders-horizontal", title: "Modular Mode Switcher", description: "Use the plugin for Debts & Receivables only, Personal Finance only, or Both together." },
-			{ icon: "folder-kanban", title: "Monthly Markdown Files", description: "Transactions are saved in monthly files inside Transactions/ with Master.md for accounts, budgets, and people." },
-			{ icon: "wallet", title: "Accounts, Income, Expenses & Transfers", description: "Manage bank accounts and cash wallets, record daily income/expenses, and transfer between accounts." },
-			{ icon: "target", title: "Monthly Budgets & Recurring Templates", description: "Set monthly spending limits per category with progress bars and 1-click recurring transactions." },
-			{ icon: "bar-chart-3", title: "Income vs Expense Charts & Net Worth", description: "Track real Net Worth, savings rate, and monthly income vs expense breakdowns." },
-			{ icon: "mic", title: "Offline Voice Input with Avak", description: "When the Avak plugin is enabled, a microphone button appears inside search bars, notes, descriptions, and name fields." }
-		];
-		this.modalEl.addClass("pa-plugin-modal", "pa-whats-new-modal");
-		this.titleEl.setText(fa ? "تازه‌های نسخه " + version : "What's new in " + version);
-		this.contentEl.empty();
-		this.contentEl.addClass("pa-whats-new");
-		this.contentEl.setAttr("dir", fa ? "rtl" : "ltr");
-		this.contentEl.createEl("p", {
-			text: fa ? "نسخهٔ ۳ پلاگین اکنون از مدیریت مالی کامل و ذخیره‌سازی ماهانه پشتیبانی می‌کند." : "Version 3 adds full personal finance management and monthly Markdown storage.",
-			cls: "pa-whats-new-intro"
-		});
-		const list = this.contentEl.createDiv({ cls: "pa-whats-new-list" });
-		for (const feature of features) {
-			const item = list.createDiv({ cls: "pa-whats-new-item" });
-			setIcon(item.createDiv({ cls: "pa-whats-new-icon" }), feature.icon);
-			const copy = item.createDiv({ cls: "pa-whats-new-copy" });
-			copy.createEl("strong", { text: feature.title });
-			copy.createEl("p", { text: feature.description })
+		const fa = this.fa;
+		this.modalEl.addClass("pa-plugin-modal", "pa-whats-new-modal", "pa-wn-shell");
+		this.modalEl.setAttr("dir", fa ? "rtl" : "ltr"); this.titleEl.empty(); this.contentEl.empty();
+		this.contentEl.addClass("pa-whats-new", "pa-wn-container"); this.contentEl.setAttr("dir", fa ? "rtl" : "ltr");
+		const header = this.contentEl.createDiv({ cls: "pa-wn-header" });
+		const identity = header.createDiv({ cls: "pa-wn-identity" });
+		const logo = identity.createDiv({ cls: "pa-wn-logo" }); setIcon(logo, "sparkles");
+		const heading = identity.createDiv({ cls: "pa-wn-heading" });
+		heading.createDiv({ text: fa ? "تازه‌ها و تاریخچه تغییرات حساب‌های شخصی" : "What's New in Personal Accounts", cls: "pa-wn-title" });
+		heading.createDiv({ text: fa ? "تغییرات هر نسخه را جداگانه مشاهده کنید." : "Browse the improvements included in each release.", cls: "pa-wn-subtitle" });
+		const actions = header.createDiv({ cls: "pa-wn-header-actions" });
+		const refresh = actions.createEl("button", { cls: "pa-wn-refresh", attr: { type: "button", title: fa ? "دریافت دوباره از گیت‌هاب" : "Refresh from GitHub", "aria-label": fa ? "تازه‌سازی" : "Refresh" } });
+		setIcon(refresh, "refresh-cw"); refresh.addEventListener("click", () => { void this.loadChangelog(true); });
+		this.updateNoticeEl = this.contentEl.createDiv({ cls: "pa-wn-update-banner" }); this.updateNoticeEl.hide();
+		this.tabsEl = this.contentEl.createDiv({ cls: "pa-wn-tabs" }); this.tabsEl.hide();
+		this.bodyEl = this.contentEl.createDiv({ cls: "pa-wn-body" });
+		const footer = this.contentEl.createDiv({ cls: "pa-changelog-footer pa-wn-footer" });
+		const links = footer.createDiv({ cls: "pa-wn-links" });
+		const guide = links.createEl("a", { cls: "pa-wn-footer-link", attr: { href: fa ? CHANGELOG_GUIDE_URL_FA : CHANGELOG_GUIDE_URL_EN, target: "_blank", rel: "noopener noreferrer" } });
+		setIcon(guide.createSpan({ cls: "pa-wn-link-icon" }), "book-open"); guide.createSpan({ text: fa ? "راهنمای افزونه" : "User Guide" });
+		const releases = links.createEl("a", { cls: "pa-wn-footer-link", attr: { href: CHANGELOG_RELEASES_URL, target: "_blank", rel: "noopener noreferrer" } });
+		setIcon(releases.createSpan({ cls: "pa-wn-link-icon" }), "external-link"); releases.createSpan({ text: fa ? "صفحه انتشار نسخه‌ها" : "GitHub Releases" });
+		const done = footer.createEl("button", { text: fa ? "متوجه شدم" : "Got it", cls: "mod-cta pa-whats-new-done pa-wn-close-btn", attr: { type: "button" } });
+		done.addEventListener("click", () => this.close()); void this.loadChangelog(false);
+	}
+	async loadChangelog(forceRefresh = false) {
+		const fa = this.fa, token = ++this.loadToken, cacheKey = "changelog:" + this.locale;
+		this.bodyEl.empty(); this.tabsEl.empty(); this.tabsEl.hide(); this.updateNoticeEl.hide();
+		const loading = this.bodyEl.createDiv({ cls: "pa-changelog-state pa-wn-state" });
+		setIcon(loading.createSpan({ cls: "pa-changelog-spin" }), "loader-2");
+		loading.createSpan({ text: fa ? "در حال دریافت تاریخچه نسخه‌ها از گیت‌هاب…" : "Loading changelog from GitHub…" });
+		try {
+			let entries = !forceRefresh ? this.plugin._changelogCache?.[cacheKey] : null;
+			if (!entries) { entries = await fetchPersonalAccountsChangelog(this.locale, forceRefresh); if (!this.plugin._changelogCache) this.plugin._changelogCache = {}; this.plugin._changelogCache[cacheKey] = entries; }
+			if (token !== this.loadToken) return;
+			this.entries = entries; this.selectedIndex = 0;
+			if (!entries.length) { this.bodyEl.empty(); this.bodyEl.createDiv({ cls: "pa-changelog-state pa-wn-state", text: fa ? "اطلاعاتی در فایل تغییرات یافت نشد." : "No changelog entries found." }); return; }
+			const current = this.plugin.manifest?.version || "", latest = entries[0]?.version || "";
+			if (current && latest && compareChangelogVersions(latest, current) > 0) {
+				this.updateNoticeEl.empty();
+				this.updateNoticeEl.createSpan({ text: fa ? "نسخه جدیدتر (v" + latest + ") در گیت‌هاب منتشر شده است." : "A newer version (v" + latest + ") is available on GitHub." });
+				this.updateNoticeEl.createEl("a", { text: fa ? "دریافت نسخه ↗" : "Download ↗", cls: "pa-wn-update-link", attr: { href: CHANGELOG_RELEASES_URL, target: "_blank", rel: "noopener noreferrer" } });
+				this.updateNoticeEl.show();
+			}
+			this.renderVersionTabs(); await this.renderSelectedEntry();
+		} catch (error) {
+			if (token !== this.loadToken) return;
+			this.bodyEl.empty(); const box = this.bodyEl.createDiv({ cls: "pa-changelog-state pa-wn-state is-error" });
+			setIcon(box.createSpan(), "wifi-off");
+			box.createSpan({ text: fa ? "فایل تغییرات از گیت‌هاب بارگذاری نشد. اتصال اینترنت را بررسی کنید." : "Could not load changelog from GitHub. Please check your internet connection." });
+			const retry = box.createEl("button", { text: fa ? "تلاش دوباره" : "Retry", cls: "pa-wn-retry", attr: { type: "button" } });
+			retry.addEventListener("click", () => { void this.loadChangelog(true); }); console.warn("Personal Accounts changelog loading failed:", error);
 		}
-		const footer = this.contentEl.createDiv({ cls: "pa-whats-new-footer" });
-		const done = footer.createEl("button", { text: fa ? "متوجه شدم" : "Got it", cls: "mod-cta pa-whats-new-done" });
-		done.addEventListener("click", () => this.close())
+	}
+	renderVersionTabs() {
+		const fa = this.fa, current = this.plugin.manifest?.version || ""; this.tabsEl.empty();
+		if (this.entries.length <= 1) { this.tabsEl.hide(); return; }
+		this.entries.forEach((item, index) => {
+			const button = this.tabsEl.createEl("button", { cls: "pa-wn-tab" + (index === this.selectedIndex ? " is-active" : ""), attr: { type: "button" } });
+			button.createSpan({ text: item.version ? "v" + item.version : (fa ? "تغییرات" : "Changelog"), cls: "pa-wn-tab-ver", attr: { dir: "ltr" } });
+			if (index === 0) button.createSpan({ text: fa ? "جدید" : "New", cls: "pa-wn-tab-badge" });
+			else if (current && item.version && compareChangelogVersions(item.version, current) === 0) button.createSpan({ text: fa ? "فعلی" : "Current", cls: "pa-wn-tab-badge is-current" });
+			button.addEventListener("click", () => { if (this.selectedIndex === index) return; this.selectedIndex = index; this.renderVersionTabs(); void this.renderSelectedEntry(); });
+		});
+		this.tabsEl.show();
+	}
+	async renderSelectedEntry() {
+		const item = this.entries[this.selectedIndex]; this.bodyEl.empty(); if (!item) return;
+		const fa = this.fa, current = this.plugin.manifest?.version || "";
+		const latest = this.selectedIndex === 0, installed = Boolean(current && item.version && compareChangelogVersions(item.version, current) === 0);
+		const meta = this.bodyEl.createDiv({ cls: "pa-wn-meta" }), left = meta.createDiv({ cls: "pa-wn-meta-left" });
+		if (item.version) left.createSpan({ text: "v" + item.version, cls: "pa-wn-meta-version", attr: { dir: "ltr" } });
+		if (latest) left.createSpan({ text: fa ? "جدیدترین نسخه" : "Latest Release", cls: "pa-wn-status is-latest" });
+		if (installed) left.createSpan({ text: fa ? "نصب‌شده" : "Installed", cls: "pa-wn-status is-installed" });
+		if (item.date) meta.createSpan({ text: item.date, cls: "pa-wn-meta-date" });
+		const sections = parseChangelogSections(item.body);
+		if (sections) {
+			const grid = this.bodyEl.createDiv({ cls: "pa-wn-sections" });
+			for (const section of sections) {
+				const kind = classifyChangelogSection(section.title), card = grid.createDiv({ cls: "pa-wn-section is-" + kind.type });
+				if (section.title) { const head = card.createDiv({ cls: "pa-wn-section-head" }), icon = head.createSpan({ cls: "pa-wn-section-icon" }); setIcon(icon, kind.icon); head.createSpan({ text: section.title.replace(/^[✨⚡🛠🚀🐛🔧]+\\s*/, "").trim(), cls: "pa-wn-section-title" }); }
+				const list = card.createDiv({ cls: "pa-wn-items" });
+				for (const row of section.items) {
+					const line = list.createDiv({ cls: "pa-wn-item" }); line.createSpan({ cls: "pa-wn-item-bullet" }); const text = line.createDiv({ cls: "pa-wn-item-text" });
+					if (row.title) { text.createSpan({ text: row.title, cls: "pa-wn-item-title" }); if (row.desc) { const desc = text.createDiv({ cls: "pa-wn-item-desc" }); appendChangelogInlineText(desc, row.desc); } }
+					else { const desc = text.createDiv({ cls: "pa-wn-item-desc" }); appendChangelogInlineText(desc, row.desc); }
+				}
+			}
+		} else if (item.body) { const fallback = this.bodyEl.createDiv({ cls: "pa-wn-markdown markdown-rendered" }); await MarkdownRenderer.render(this.app, item.body, fallback, "", this.plugin); }
+	}
+	onClose() { this.modalEl.removeClass("pa-wn-shell"); this.contentEl.empty(); void this.plugin.markWhatsNewSeen(); }
+}ls: "pa-wn-markdown markdown-rendered" });
+			await MarkdownRenderer.render(this.app, item.body, fallback, "", this.plugin);
+		}
 	}
 	onClose() {
 		this.contentEl.empty();
-		void this.plugin.markWhatsNewSeen()
+		void this.plugin.markWhatsNewSeen();
 	}
 }
-
 class PersonalAccountsPlugin extends Plugin {
 	async onload() {
 		await this.loadSettings();
@@ -7615,22 +8050,38 @@ class PersonalAccountsPlugin extends Plugin {
 					await this.accounts.ready();
 					const L = this.accounts.ledger;
 					if (!L) return;
-					if (this.settings.enableDebts) {
+				if (this.settings.enableDebts) {
 						const { overdueCount, dueSoonCount } = L.stats;
 						if (overdueCount > 0 || dueSoonCount > 0) {
 							const fa = CURRENT.locale === "fa";
 							const parts = [];
 							if (overdueCount) parts.push(localizeDigits(String(overdueCount), fa) + " " + t("statOverdue"));
 							if (dueSoonCount) parts.push(localizeDigits(String(dueSoonCount), fa) + " " + t("statDueSoon"));
-							new Notice("⏰ " + t("appTitle") + ": " + parts.join(" · "), 7e3)
+							showRichNotice({
+								icon: overdueCount > 0 ? "alert-triangle" : "clock",
+								title: t("appTitle"),
+								body: parts.join(" · "),
+								accent: overdueCount > 0 ? "danger" : "warn",
+								actionLabel: t("viewAll"),
+								onAction: () => this.openView("dashboard"),
+								duration: 8000
+							});
 						}
 					}
-					const curMonth = currentMonthKey(this.settings.calendar);
-					const dayOfMonth = this.settings.calendar === "jalali" ? ((Cal.isoToJ(todayISO()) || {}).jd || 1) : (new Date).getDate();
 					for (const tpl of this.accounts.data.recurring || []) {
-						if (tpl.dayOfMonth !== dayOfMonth) continue;
-						if (tpl.lastRunMonth === curMonth) continue;
-						new Notice("🔁 " + t("recurringDue", { name: tpl.name }), 8e3)
+						if (!isRecurringDueToday(tpl, this.settings.calendar)) continue;
+						showRichNotice({
+							icon: "repeat",
+							title: tpl.name,
+							body: `${t("recurringDue", { name: tpl.name })} · ${this.fmt.amount(tpl.amount)}`,
+							accent: "info",
+							actionLabel: t("recordNowPeriod"),
+							onAction: async () => {
+								await this.accounts.runRecurring(tpl.id);
+								new Notice(t("txAdded"));
+							},
+							duration: 10000
+						});
 					}
 				} catch (e) {}
 			}, 3500)
@@ -7830,4 +8281,5 @@ function renderCreatorSupport(container, language) {
 
 /* nosourcemap */
 
+/* nosourcemap */
 /* nosourcemap */

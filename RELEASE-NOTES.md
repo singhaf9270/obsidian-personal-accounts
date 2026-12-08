@@ -1,50 +1,26 @@
-## 2.0.11
+## 3.0.4
 
-- Improve desktop transaction form layout, button borders, and spacing.
-- Fix light-theme contrast for the selected transaction type and primary transaction action button.
-- Reorder transaction fields for a clearer workflow.
-- Improve mobile visual-viewport handling and focused-field scrolling so the person and description fields remain accessible above the keyboard.
-- Refine the responsive two-tab form layout and action buttons.
-
-Validation: JavaScript syntax and release version registry are checked by the repository release workflow. In-app verification on desktop and mobile remains pending.
-
-No data migration is required for this UI and accessibility update.
-
-
-## 2.0.12
-
-- Apply a unified modern fintech visual style across the dashboard, people, transactions, analytics, settings, and dialogs.
-- Use a consistent indigo accent, softer surfaces, rounded cards, clearer hierarchy, and refined hover/focus states.
-- Make date-picker controls visibly outlined in their idle and selected states.
-- Preserve existing component order, button placement, form flow, and data behavior.
-
-Validation: in-app visual verification on desktop and mobile is still required.
-
-No data migration is required.
-
-
-## 2.0.13
-
-- Show transaction amounts in Persian words while typing.
-- Redesign the transaction form with Main Information and Additional Details tabs.
-- Add currency-aware quick amount buttons.
-- Suggest contacts with outstanding balances.
-- Present transaction types as distinct visual cards.
-- Improve quick category selection and required-field validation.
-- Add a one-time What's New dialog after updating, with a Command Palette command to view the changelog again.
-
-Validation: JavaScript syntax and release version registry are checked by the release workflow. Desktop and mobile in-app verification is still recommended.
-
-No data migration is required.
+- Add dashboard date filters for This Week, This Month, All Time, and Custom Range.
+- Add start and end date pickers for custom reporting periods.
+- Add transaction date filters for all transactions, this week, this month, and a custom range.
+- Combine date filtering with transaction search, category, account, type, status, and sorting controls.
+- Fix transaction-list rendering and complete the display logic for transaction records and controls.
+- Validate custom date ranges and remove the unnecessary dropdown arrow from the custom date button.
+- Improve compact date controls and narrow-screen layouts.
+- Redesign the in-app What's New window to match Avak's release-history interface, including version tabs, release status labels, categorized change cards, refresh, and GitHub links.
+- Load the English changelog from `CHANGELOG.md` and the Persian changelog from `CHANGELOG-fa.md` according to the selected interface language.
 
 ### فارسی
 
-- نمایش مبلغ به حروف فارسی هنگام ورود مبلغ.
-- بازطراحی فرم ثبت و ویرایش تراکنش در دو تب.
-- افزودن دکمه‌های مبلغ سریع متناسب با واحد پول.
-- پیشنهاد اشخاص دارای مانده تسویه‌نشده.
-- نمایش دیداری انواع تراکنش.
-- بهبود انتخاب دسته‌بندی و اعتبارسنجی فیلدهای ضروری.
-- نمایش خودکار پنجره «تازه‌های نسخه» پس از به‌روزرسانی و امکان مشاهده دوباره از Command Palette.
+- افزودن فیلتر بازه زمانی به داشبورد: این هفته، این ماه، همه زمان‌ها و بازه دلخواه.
+- افزودن انتخاب‌گر تاریخ شروع و پایان برای تعیین بازه دلخواه گزارش‌ها.
+- افزودن فیلتر زمانی به بخش تراکنش‌ها و امکان ترکیب آن با جست‌وجو، دسته‌بندی، حساب، نوع، وضعیت و مرتب‌سازی.
+- اصلاح نمایش فهرست تراکنش‌ها و تکمیل منطق نمایش ردیف‌ها و کنترل‌های مربوط به آن.
+- اعتبارسنجی بازه دلخواه و حذف فلش اضافی از دکمه انتخاب تاریخ.
+- بهبود چیدمان فشرده کنترل‌های تاریخ در صفحه‌های کوچک.
+- بازطراحی پنجره تازه‌های نسخه مطابق رابط تاریخچه انتشار Avak، همراه با تب نسخه‌ها، نشانگر وضعیت، کارت‌های دسته‌بندی‌شده، تازه‌سازی و لینک‌های گیت‌هاب.
+- دریافت فایل انگلیسی از `CHANGELOG.md` و فایل فارسی از `CHANGELOG-fa.md` متناسب با زبان رابط کاربری.
 
-برای این تغییرات مهاجرت داده لازم نیست.
+Validation: `node --check main.js` and the release version registry are checked by the repository workflow. Desktop and mobile in-app visual verification is still recommended.
+
+No data migration is required.
