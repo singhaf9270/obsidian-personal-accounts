@@ -7,8 +7,6 @@
 - Added start and end date pickers for custom reporting periods.
 - Added transaction date filters for all transactions, this week, this month, and a custom range.
 - Combined date filtering with the existing transaction search, category, account, type, status, and sorting controls.
-
-### Fixed
 - Fixed the transaction view rendering so transaction records and their controls are displayed correctly.
 - Completed the transaction-list rendering logic in the updated source.
 - Added validation for custom date ranges: both dates are required, and the start date cannot be later than the end date.
