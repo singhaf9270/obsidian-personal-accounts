@@ -1,6 +1,6 @@
 # Personal Accounts Changelog
 
-## [3.0.4] - 2026-12-08
+## [3.0.5] - 2026-12-08
 
 ### Added
 - Added dashboard date filters for This Week, This Month, All Time, and Custom Range.
