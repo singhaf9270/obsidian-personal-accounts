@@ -1,5 +1,12 @@
 # Personal Accounts Changelog
 
+## [3.0.6] - 2026-12-08
+
+### Fixed
+- Remove the redundant product-name reference from the plugin manifest description.
+- Align the repository manifest, version registry, and release package metadata.
+- Publish release assets with GitHub artifact attestations for provenance verification.
+
 ## [3.0.5] - 2026-12-08
 
 ### Added
@@ -164,3 +171,4 @@
 ### Internal
 - Add a reusable text-prompt modal.
 - Scope modal RTL rules and improve responsive styles.
+
