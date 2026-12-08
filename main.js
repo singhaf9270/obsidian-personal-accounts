@@ -997,8 +997,7 @@ function labelToAccountType(label) {
 	const s = String(label || "").trim().toLowerCase();
 	const map = {
 		bank: "bank", "bank account": "bank", "حساب بانکی": "bank",
-		cash: "cash", "پول نقد": "cash",
-		savings: "savings", "پس‌انداز": "savings", "پس انداز": "savings",
+		cash: "cash", "پول نقد": "cash",		savings: "savings", "پس‌انداز": "savings", "پس انداز": "savings",
 		card: "card", "debit/credit card": "card", "کارت بانکی": "card",
 		other: "other", "سایر": "other"
 	};
@@ -1997,8 +1996,7 @@ function sanitizeData(raw) {
 			accountId: optString(r.accountId),
 			toAccountId: optString(r.toAccountId),
 			personId: optString(r.personId),
-			category: optString(r.category),
-			description: optString(r.description),
+			category: optString(r.category),			description: optString(r.description),
 			lastRunMonth: optString(r.lastRunMonth)
 		})
 	}
@@ -2997,8 +2995,7 @@ function exportAccountsToCSV(data, fmt) {
 	const accBalances = computeAccountBalances(data);
 	const esc = s => {
 		if (s === undefined || s === null) return "";
-		const str = String(s);
-		if (str.includes(",") || str.includes('"') || str.includes("\n")) return '"' + str.replace(/"/g, '""') + '"';
+		const str = String(s);		if (str.includes(",") || str.includes('"') || str.includes("\n")) return '"' + str.replace(/"/g, '""') + '"';
 		return str
 	};
 	const headers = [t("fName").replace(" *", ""), t("thTypeAcc"), t("thInitial"), t("thCurrent"), t("thDefault"), t("fNote")];
@@ -3997,8 +3994,7 @@ function field(parent, label, input) {
 	w.appendChild(input);
 	const isText = (input.tagName === "TEXTAREA") || (input.tagName === "INPUT" && input.type === "text" && input.inputMode !== "decimal" && !input.classList.contains("pa-date-input"));
 	if (isText) attachAvak(input);
-	return w
-}
+	return w}
 
 function attachMobileKeyboardHandler(modal) {
 	if (!modal.app.isMobile) return () => {};
@@ -4997,8 +4993,7 @@ class RecurringModal extends Modal {
 		actions.append(cancel, saveBtn);
 		name.focus()
 	}
-	onClose() {
-		this.contentEl.empty()
+	onClose() {		this.contentEl.empty()
 	}
 }
 
@@ -5997,8 +5992,7 @@ function renderNetTrendChart(data, fmt) {
 		y2: zeroY,
 		stroke: "var(--background-modifier-border)",
 		"stroke-width": "1"
-	}));
-	for (let i = 0; i <= 4; i++) {
+	}));	for (let i = 0; i <= 4; i++) {
 		const gy = PAD.t + i * innerH / 4;
 		svg.appendChild(svgEl("line", {
 			x1: PAD.l,
@@ -6997,8 +6991,7 @@ class AccountsView extends ItemView {
 		const item = parent.createDiv("pa-budget-item");
 		const top = item.createDiv("pa-budget-top");
 		const left = top.createDiv("pa-budget-cat");
-		left.setText(u.budget.category);
-		if (u.pct >= 100) left.appendChild(el("span", "pa-chip overdue", t("overBudget")));
+		left.setText(u.budget.category);		if (u.pct >= 100) left.appendChild(el("span", "pa-chip overdue", t("overBudget")));
 		const right = top.createDiv("pa-budget-nums");
 		right.setText(t("spentOf", { spent: fmt.amount(u.spent, false), limit: fmt.amount(u.budget.limit) }) + " (" + localizeDigits(Math.round(u.pct) + "%", fa) + ")");
 		if (withActions) {
@@ -7869,7 +7862,17 @@ async function fetchPersonalAccountsChangelog(locale, forceRefresh = false) {
 	const fetchText = async url => {
 		const response = await requestUrl({ url: url + suffix, method: "GET", throw: false });
 		if (response.status < 200 || response.status >= 300 || !response.text?.trim()) {
-			throw new Error(`Changelog request failed: HTTPfunction appendChangelogInlineText(el, value) {
+			throw new Error(`Changelog request failed: HTTP ${response.status}`);
+		}
+		return response.text;
+	};
+	let markdown;
+	try { markdown = await fetchText(primary); }
+	catch (_) { markdown = await fetchText(fallback); }
+	return parseChangelogMarkdown(markdown);
+}
+
+function appendChangelogInlineText(el, value) {
 	const parts = String(value || "").split(/(\`[^\`]+\`|\*\*[^*]+\*\*)/g);
 	for (const part of parts) {
 		if (!part) continue;
@@ -7964,7 +7967,7 @@ class WhatsNewModal extends Modal {
 			const grid = this.bodyEl.createDiv({ cls: "pa-wn-sections" });
 			for (const section of sections) {
 				const kind = classifyChangelogSection(section.title), card = grid.createDiv({ cls: "pa-wn-section is-" + kind.type });
-				if (section.title) { const head = card.createDiv({ cls: "pa-wn-section-head" }), icon = head.createSpan({ cls: "pa-wn-section-icon" }); setIcon(icon, kind.icon); head.createSpan({ text: section.title.replace(/^[✨⚡🛠🚀🐛🔧]+\\s*/, "").trim(), cls: "pa-wn-section-title" }); }
+				if (section.title) { const head = card.createDiv({ cls: "pa-wn-section-head" }), icon = head.createSpan({ cls: "pa-wn-section-icon" }); setIcon(icon, kind.icon); head.createSpan({ text: section.title.replace(/^[✨⚡🛠🚀🐛🔧]+\s*/, "").trim(), cls: "pa-wn-section-title" }); }
 				const list = card.createDiv({ cls: "pa-wn-items" });
 				for (const row of section.items) {
 					const line = list.createDiv({ cls: "pa-wn-item" }); line.createSpan({ cls: "pa-wn-item-bullet" }); const text = line.createDiv({ cls: "pa-wn-item-text" });
@@ -7975,14 +7978,6 @@ class WhatsNewModal extends Modal {
 		} else if (item.body) { const fallback = this.bodyEl.createDiv({ cls: "pa-wn-markdown markdown-rendered" }); await MarkdownRenderer.render(this.app, item.body, fallback, "", this.plugin); }
 	}
 	onClose() { this.modalEl.removeClass("pa-wn-shell"); this.contentEl.empty(); void this.plugin.markWhatsNewSeen(); }
-}ls: "pa-wn-markdown markdown-rendered" });
-			await MarkdownRenderer.render(this.app, item.body, fallback, "", this.plugin);
-		}
-	}
-	onClose() {
-		this.contentEl.empty();
-		void this.plugin.markWhatsNewSeen();
-	}
 }
 class PersonalAccountsPlugin extends Plugin {
 	async onload() {
